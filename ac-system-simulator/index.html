@@ -258,38 +258,53 @@ function drawCut(){
  function label(t,x,y){cut.fillStyle='#edf3fa';cut.font='600 16px system-ui';cut.fillText(t,x,y);}
  cut.clearRect(0,0,960,300);
  if(electronic&&selected===ecvIndex){
-  const lift=18*valveOpening;
-  const tipY=236-lift;
-  // The inlet chamber feeds a tapered seat. Its only outlet is under the needle.
-  rect(80,150,800,112,'#86989f');
-  rect(80,164,390,42,colours.hpLiquid);
-  rect(430,164,80,66,colours.hpLiquid);
-  rect(461,225,19,23,colours.lpLiquid);
-  rect(470,237,410,13,colours.lpLiquid);
-  cut.beginPath();
-  cut.moveTo(430,176);cut.lineTo(450,206);cut.lineTo(470,236);
-  cut.lineTo(490,206);cut.lineTo(510,176);
-  cut.lineTo(510,262);cut.lineTo(480,262);cut.lineTo(480,226);
-  cut.lineTo(461,226);cut.lineTo(461,262);cut.lineTo(430,262);
-  cut.closePath();cut.fillStyle='#c9d3d5';cut.fill();
-  // Reopen the downstream channel through the lower body.
-  rect(461,236,419,14,colours.lpLiquid);
-  for(let x=490+phase%30;x<872;x+=30){
-   cut.fillStyle=colours.lpGas;cut.beginPath();cut.arc(x,243,3,0,Math.PI*2);cut.fill();
+  part('cut').height=520;
+  const lift=26*valveOpening, tip=424-lift;
+  // Body, side inlet and bottom outlet.
+  rect(300,20,200,424,'#b6bec5');rect(310,30,180,394,'#263743');
+  rect(390,424,20,82,colours.lpLiquid);
+  rect(378,444,12,62,'#9e6d42');rect(410,444,12,62,'#9e6d42');
+  rect(490,332,192,12,'#a46d39');rect(490,382,192,12,'#a46d39');
+  rect(430,344,252,38,colours.hpLiquid);rect(430,344,60,64,colours.hpLiquid);
+  rect(346,281,84,125,colours.hpLiquid);
+  // Coil windings sit outside the sealed motor cavity.
+  for(const x of [238,510]){
+   rect(x-7,75,69,177,'#101b23');
+   for(const y of [84,173]){
+    rect(x,y,55,66,'#5d3b25');
+    for(let yy=y+3;yy<y+64;yy+=5)path([[x+3,yy],[x+52,yy]],'#d69542',3);
+   }
   }
-  rect(396,47,150,85,'#65798a');rect(410,62,122,54,'#233440');
-  for(let x=418;x<528;x+=12)path([[x,66],[x+7,112]],'#c7a06b',3);
-  path([[470,87],[470,tipY-60]],'#d9c49d',9);
-  for(let y=100;y<tipY-65;y+=7)path([[461,y],[479,y+4]],'#6c7a82',2);
-  cut.beginPath();cut.moveTo(470,tipY);cut.lineTo(430,tipY-60);cut.lineTo(510,tipY-60);cut.closePath();cut.fillStyle='#eac17e';cut.fill();
-  for(let x=96+phase%38;x<390;x+=38)path([[x,177],[x+7,185],[x,193]],'#ffe6e6',2);
-  path([[545,78],[643,78],[643,50],[700,50]],'#e7d187');
-  label('Electronic controller',690,39);label('Stepper motor',213,80);label('Threaded shaft',213,128);
-  label('Needle',564,155);path([[555,158],[498,tipY-25]],'#eac17e',1);
-  label('Tapered seat',564,199);path([[555,201],[493,214]],'#c9d3d5',1);
-  label('Metering gap',666,222);
-  label('High-pressure liquid →',80,289);label('→ Low-pressure liquid + vapour',550,289);return;
+  rect(324,63,152,183,'#789b61');
+  rect(354,58,92,143,'#757d8b');
+  for(let y=66;y<194;y+=13)path([[350,y],[450,y+6]],'#86a9d1',5);
+  path([[400,198],[400,290-lift]],'#d2d7de',7);
+  for(let y=220;y<286-lift;y+=7)path([[393,y],[407,y+5]],'#8c949c',2);
+  // Spring-loaded needle carrier, shown moving with the commanded opening.
+  rect(361,290-lift,78,99,'#6687af');
+  rect(368,298-lift,64,77,'#89929a');
+  const spring=[];
+  for(let y=302-lift;y<372-lift;y+=8)spring.push([spring.length%2?426:374,y]);
+  path(spring,'#e3e7ea',3);
+  rect(361,376-lift,78,13,'#6687af');
+  // Tapered metal seat seals the side-fed chamber from the bottom outlet.
+  cut.beginPath();cut.moveTo(310,389);cut.lineTo(365,389);cut.lineTo(400,424);cut.lineTo(435,389);cut.lineTo(490,389);
+  cut.lineTo(490,444);cut.lineTo(410,444);cut.lineTo(410,424);cut.lineTo(390,424);cut.lineTo(390,444);cut.lineTo(310,444);
+  cut.closePath();cut.fillStyle='#b6bec5';cut.fill();
+  cut.beginPath();cut.moveTo(365,389-lift);cut.lineTo(400,tip);cut.lineTo(435,389-lift);cut.closePath();cut.fillStyle='#6687af';cut.fill();
+  for(let x=660-phase%35;x>500;x-=35)path([[x,355],[x-8,363],[x,371]],'#ffe4e4',2);
+  for(let y=452+phase%18;y<503;y+=18){cut.fillStyle=colours.lpGas;cut.beginPath();cut.arc(400,y,3,0,2*Math.PI);cut.fill();}
+  label('Permanent-magnet rotor',550,53);path([[544,58],[446,88]],'#bfd0db',1);
+  label('Motor coils',75,160);path([[172,165],[243,150]],'#dca252',1);
+  label('Threaded shaft',61,263);path([[194,268],[394,252]],'#bfd0db',1);
+  label('Spring-loaded needle',54,343);path([[241,346],[369,350-lift]],'#bfd0db',1);
+  label('Valve seat',60,419);path([[150,423],[367,409]],'#bfd0db',1);
+  label('High-pressure liquid',700,347);label('from condenser',700,371);
+  label('Low-pressure liquid + vapour',477,474);label('to evaporator',477,499);
+  label('Opening '+Math.round(valveOpening*100)+'%',697,422);
+  return;
  }
+ part('cut').height=300;
  rect(75,155,810,75,'#86989f');rect(75,166,810,53,colours.hpLiquid);
  const change=txv?470:570;
  rect(change,166,885-change,53,colours.lpLiquid);
