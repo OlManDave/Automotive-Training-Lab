@@ -33,9 +33,10 @@ for(const [key,label] of Object.entries({lpLiquid:'Low-pressure liquid',lpGas:'L
  item.append(swatch,label);
  legend.append(item);
 }
-function createSystem(txv){
+let valveOpening=.55;
+function createSystem(txv,electronic=false){
 const root=document.querySelector('#system-template').content.firstElementChild.cloneNode(true);
-root.querySelector('h2').textContent=txv?'Thermostatic expansion valve (TXV)':'Fixed orifice tube';
+root.querySelector('h2').textContent=electronic?'Electronic expansion valve (EEV)':txv?'Thermostatic expansion valve (TXV)':'Fixed orifice tube';
 document.querySelector('#systems').append(root);
 const part=name=>root.querySelector('[data-role="'+name+'"]');
 const components=[
@@ -48,6 +49,15 @@ const components=[
 if(txv){
  components[2]=['TXV','Opens or closes to adjust how much refrigerant enters the evaporator. The pressure drops across the valve, turning some liquid into vapour.',[745,76,162,78]];
  components[4]=['Receiver-drier','Stores and filters liquid refrigerant, removes moisture, and feeds liquid to the TXV.',[635,193,222,80]];
+}
+const ecvIndex=2;
+if(electronic){
+ components[2]=['Electronic expansion valve','An electronic controller moves the metering needle with a stepper motor. Sensors provide feedback so the valve can regulate refrigerant flow into the evaporator.',[745,76,162,78]];
+ components[4][1]='Stores and filters liquid refrigerant, removes moisture, and supplies liquid to the electronic expansion valve.';
+ const control=document.createElement('label');
+ control.innerHTML='Commanded EEV opening <select><option value=".2">20% open</option><option selected value=".55">55% open</option><option value=".9">90% open</option></select>';
+ root.querySelector('h2').after(control);
+ control.querySelector('select').onchange=e=>{valveOpening=Number(e.target.value);render();if(!zoom.hidden)drawCut();};
 }
 const canvas=part('diagram'), ctx=canvas.getContext('2d');
 const segments=[];
@@ -162,7 +172,7 @@ function render(){
  }
  label('Condenser',302,90);label('Heat to outside air ↑',438,90,'#ffc6ad',14);
  label('Evaporator',786,271);label('Heat from cabin air ↓',946,271,'#b4e6ff',14);
- label('Compressor',47,309);label(txv?'TXV':'Orifice tube',763,100);label('Pressure drop',757,139,'#cbd8e3',13);
+ label('Compressor',47,309);label(electronic?'EEV':txv?'TXV':'Orifice tube',763,100);label('Pressure drop',757,139,'#cbd8e3',13);
  if(txv){
   circle(825,112,9,'#354451','#e8eef2');
   stroke([[820,106],[825,112],[820,118]],'#f1f6fb',2);
@@ -190,6 +200,10 @@ function render(){
  }
  circle(105,234,12,clutchEngaged?'#9ee7ae':'#738492','#b2c4ce');
  stroke([[105,234],[105+8*Math.cos(shaftPhase),234+8*Math.sin(shaftPhase)]],'#16242d',3);
+ if(electronic){
+  box(805,77,42,23,'#65798a','#bbcad3');
+  stroke([[847,88],[870,88],[878,73]],'#efd391',2);
+ }
  label(clutchEngaged?'CLUTCH ON':'CLUTCH OFF',55,334,clutchEngaged?'#9ee7ae':'#a8c4d6',12);
  label(clutchStatus,45,353,'#cbd8e3',11);
  label('Discharge line',141,99,'#ffc5c5',13);
@@ -217,9 +231,16 @@ const parts=part('parts');
 const zoom=part('zoom'),heat=part('heat');
 const cut=part('cut').getContext('2d');
 function refreshCut(){
- zoom.hidden=selected!==2;
+ const valve=electronic&&selected===ecvIndex;
+ zoom.hidden=selected!==2&&!valve;
  if(zoom.hidden)return;
  
+ if(valve){
+  part('loadControl').hidden=true;
+  part('zoomTitle').textContent='Inside the electronic expansion valve';
+  part('zoomText').textContent='The controller sends electrical steps to the motor. A threaded shaft lifts or lowers the needle to change the opening. High-pressure liquid enters the valve, then a cold low-pressure liquid and vapour mixture leaves for the evaporator. The opening control demonstrates needle travel.';
+  drawCut();return;
+ }
  part('loadControl').hidden=!txv;
  part('zoomTitle').textContent=txv?'Inside a thermostatic expansion valve':'Inside a fixed orifice tube';
  const high=heat.value==='high';
@@ -236,6 +257,54 @@ function drawCut(){
  }
  function label(t,x,y){cut.fillStyle='#edf3fa';cut.font='600 16px system-ui';cut.fillText(t,x,y);}
  cut.clearRect(0,0,960,300);
+ if(electronic&&selected===ecvIndex){
+  part('cut').height=520;
+  const lift=26*valveOpening, tip=424-lift;
+  // Body, side inlet and bottom outlet.
+  rect(300,20,200,424,'#b6bec5');rect(310,30,180,394,'#263743');
+  rect(390,424,20,82,colours.lpLiquid);
+  rect(378,444,12,62,'#9e6d42');rect(410,444,12,62,'#9e6d42');
+  rect(490,332,192,12,'#a46d39');rect(490,382,192,12,'#a46d39');
+  rect(430,344,252,38,colours.hpLiquid);rect(430,344,60,64,colours.hpLiquid);
+  rect(346,281,84,125,colours.hpLiquid);
+  // Coil windings sit outside the sealed motor cavity.
+  for(const x of [238,510]){
+   rect(x-7,75,69,177,'#101b23');
+   for(const y of [84,173]){
+    rect(x,y,55,66,'#5d3b25');
+    for(let yy=y+3;yy<y+64;yy+=5)path([[x+3,yy],[x+52,yy]],'#d69542',3);
+   }
+  }
+  rect(324,63,152,183,'#789b61');
+  rect(354,58,92,143,'#757d8b');
+  for(let y=66;y<194;y+=13)path([[350,y],[450,y+6]],'#86a9d1',5);
+  path([[400,198],[400,290-lift]],'#d2d7de',7);
+  for(let y=220;y<286-lift;y+=7)path([[393,y],[407,y+5]],'#8c949c',2);
+  // Spring-loaded needle carrier, shown moving with the commanded opening.
+  rect(361,290-lift,78,99,'#6687af');
+  rect(368,298-lift,64,77,'#89929a');
+  const spring=[];
+  for(let y=302-lift;y<372-lift;y+=8)spring.push([spring.length%2?426:374,y]);
+  path(spring,'#e3e7ea',3);
+  rect(361,376-lift,78,13,'#6687af');
+  // Tapered metal seat seals the side-fed chamber from the bottom outlet.
+  cut.beginPath();cut.moveTo(310,389);cut.lineTo(365,389);cut.lineTo(400,424);cut.lineTo(435,389);cut.lineTo(490,389);
+  cut.lineTo(490,444);cut.lineTo(410,444);cut.lineTo(410,424);cut.lineTo(390,424);cut.lineTo(390,444);cut.lineTo(310,444);
+  cut.closePath();cut.fillStyle='#b6bec5';cut.fill();
+  cut.beginPath();cut.moveTo(365,389-lift);cut.lineTo(400,tip);cut.lineTo(435,389-lift);cut.closePath();cut.fillStyle='#6687af';cut.fill();
+  for(let x=660-phase%35;x>500;x-=35)path([[x,355],[x-8,363],[x,371]],'#ffe4e4',2);
+  for(let y=452+phase%18;y<503;y+=18){cut.fillStyle=colours.lpGas;cut.beginPath();cut.arc(400,y,3,0,2*Math.PI);cut.fill();}
+  label('Permanent-magnet rotor',550,53);path([[544,58],[446,88]],'#bfd0db',1);
+  label('Motor coils',75,160);path([[172,165],[243,150]],'#dca252',1);
+  label('Threaded shaft',61,263);path([[194,268],[394,252]],'#bfd0db',1);
+  label('Spring-loaded needle',54,343);path([[241,346],[369,350-lift]],'#bfd0db',1);
+  label('Valve seat',60,419);path([[150,423],[367,409]],'#bfd0db',1);
+  label('High-pressure liquid',700,347);label('from condenser',700,371);
+  label('Low-pressure liquid + vapour',477,474);label('to evaporator',477,499);
+  label('Opening '+Math.round(valveOpening*100)+'%',697,422);
+  return;
+ }
+ part('cut').height=300;
  rect(75,155,810,75,'#86989f');rect(75,166,810,53,colours.hpLiquid);
  const change=txv?470:570;
  rect(change,166,885-change,53,colours.lpLiquid);
@@ -290,7 +359,7 @@ canvas.addEventListener('click',event=>{
  const index=componentAt(event);
  if(index>=0)selectPart(index);
 });
-selectPart(0);
+selectPart(electronic?ecvIndex:0);
 return (distance,drive,engaged,flow,status)=>{
  const changed=clutchEngaged!==engaged||circulating!==flow||clutchStatus!==status;
  clutchEngaged=engaged;
@@ -300,10 +369,10 @@ return (distance,drive,engaged,flow,status)=>{
  if(clutchEngaged)shaftPhase=(shaftPhase+drive/22)%(2*Math.PI);
  phase=(phase+(engaged?distance:0))%(55*360*Math.PI);
  if(changed||drive)render();
- if(!zoom.hidden && flow && distance)drawCut();
+ if(!zoom.hidden && distance && (flow||electronic&&selected===ecvIndex))drawCut();
 };
 }
-const systems=[createSystem(false),createSystem(true)];
+const systems=[createSystem(false),createSystem(true),createSystem(true,true)];
 const gaugeRows=[...document.querySelectorAll('[data-role="gauges"]')].map(row=>[
  row.querySelector('[data-role="low"]'),row.querySelector('[data-role="high"]')
 ]);
@@ -358,10 +427,10 @@ fault.onchange=refreshMachine;
 next.onclick=()=>{step.value=String((Number(step.value)+1)%serviceSteps.length);refreshMachine();};
 refreshMachine();
 const staticPressure=[71,87,104,124];
-const readings=[[87,87],[87,87]];
+const readings=systems.map(()=>[87,87]);
 const clutches=[false,false];
 const clutchLabels=['Compressor off','Compressor off'];
-const lastGaugeText=[[],[]];
+const lastGaugeText=systems.map(()=>[]);
 function updateGauges(now,dt){
  elapsed+=dt;
  const leak=fault.value==='leak',plug=fault.value==='plug',service=mode.value==='service';
@@ -381,14 +450,16 @@ function updateGauges(now,dt){
  readings.forEach((row,i)=>{
   const [low,high]=row;
   if(!operating)clutches[i]=false;
+  else if(i===2&&!plug)clutches[i]=true;
   else if(clutches[i])clutches[i]=plug?high<395:low>24;
   else clutches[i]=plug?high<=290:low>=42;
   const engaged=clutches[i];
-  clutchLabels[i]=!operating?'Compressor off':engaged?'Pumping':plug?'High-side cutout':'Low-side cutout';
+  clutchLabels[i]=i===2?(operating?(engaged?'Pumping':'Pressure cutout'):'Engine off'):!operating?'Compressor off':engaged?'Pumping':plug?'High-side cutout':'Low-side cutout';
   let targets=operating
    ?!engaged?[48+temperature*2,126+temperature*21]
     :[i===0?20+cycle*2:29+temperature+cycle*2,151+temperature*23+cycle*12]
    :[target,target];
+  if(operating&&i===2)targets=[20+25*valveOpening+temperature,164+temperature*21-20*valveOpening];
   if(operating&&leak&&!service)targets=[targets[0]-(engaged?10:3),targets[1]-22];
   if(operating&&plug)targets=engaged?[-9,425]:[8,265];
   if(stalled)targets=[target,outlet];
@@ -413,7 +484,7 @@ function tick(now){
  const dt=previous===undefined?0:Math.min(now-previous,50);
  const operating=updateGauges(now,dt);
  const distance=running&&operating?dt*.09*Number(speed.value):0;
- systems.forEach((advance,i)=>advance(distance,distance,clutches[i],clutches[i]&&fault.value!=='plug',clutchLabels[i]));
+ systems.forEach((advance,i)=>advance(i===2?distance*(.4+valveOpening):distance,distance,clutches[i],clutches[i]&&fault.value!=='plug',clutchLabels[i]));
  previous=now;
  requestAnimationFrame(tick);
 }
