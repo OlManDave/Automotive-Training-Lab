@@ -186,12 +186,24 @@ function drawHeatExchanger(){
  text(evap?'Warm air '+t(a+5)+' → cooled air '+t(b+(a+5-b)*.32):'Outside air '+t(a)+' → warmer air (illustrative)',28,55,'#f8d69b');
  line([[30,70],[920,70]],'#e6b66e',3);line([[910,64],[920,70],[910,76]],'#e6b66e',3);
  for(let x=55;x<925;x+=40){line([[x,105],[x+12,118],[x,131],[x+12,144]],'#879aa5',2);arrow(x,evap?82:146,evap?146:82,'#f4b86d');}
- rect(28,151,904,8,'#b8c6ce');text('Metal tube wall — heat crosses; air and refrigerant stay separate',35,147,'#dce7ef',13);
+ rect(28,151,904,8,'#b8c6ce');rect(28,134,500,17,'#18242d');text('Metal tube wall — heat crosses; air and refrigerant stay separate',35,147,'#dce7ef',13);
  rect(28,159,904,58,liquid);
  for(let i=0;i<4;i++){
   const x=28+i*226,frac=evap?[.23,.55,.84,1][i]:[1,.77,.35,0][i];
-  if(frac===1)rect(x,159,226,58,gas);
-  else if(frac>0)for(let k=0;k<28;k++){const cx=x+8+((k*37+phase*.7)%210),cy=166+((k*19)%43);if(k<28*frac){g.fillStyle=gas;g.beginPath();g.arc(cx,cy,4,0,Math.PI*2);g.fill();}}
+  // Schematic phase distribution, not a quantitative void fraction.
+  // Solid colour is liquid; dispersed dots are vapour.
+  rect(x,159,226,58,'#172d3b');
+  const liquidHeight=58*(1-frac);
+  if(liquidHeight>0)rect(x,217-liquidHeight,226,liquidHeight,liquid);
+  const gasHeight=58-liquidHeight;
+  if(gasHeight>0){
+   const count=Math.max(3,Math.round(18*frac));
+   for(let k=0;k<count;k++){
+    const cx=x+6+((k*37+phase*.7)%214),cy=159+gasHeight*(.15+.7*((k*19)%43)/43);
+    const radius=Math.min(3.4,gasHeight*.12);
+    g.fillStyle=gas;g.beginPath();g.arc(cx,cy,radius,0,Math.PI*2);g.fill();
+   }
+  }
   if(i>0)line([[x,159],[x,217]],'#c5d3dc',1,[4,5]);
   text('→',x+95,197,'#ffffff',23);
   text(stages[i][0],x+5,244,'#edf3fa',14);
@@ -200,7 +212,7 @@ function drawHeatExchanger(){
  }
  rect(28,217,904,8,'#b8c6ce');
  text(evap?'Boiling: temperature stays constant while liquid and vapour coexist.':'Condensing: temperature stays constant while vapour and liquid coexist.',28,325,'#edf3fa',17);
- text(ok?(thermal.held?'Last running example — clutch off or readings settling.':'Approximate normal operating values; pressure drop neglected.'):'Waiting for normal operating readings; schematic remains visible.',28,355,'#a8c4d6',14);
+ text(ok?(thermal.held?'Last running example — clutch off or readings settling.':'Approximate normal operating values; phase illustration not to scale.'):'Waiting for normal operating readings; schematic remains visible.',28,355,'#a8c4d6',14);
 }
 function render(){
  ctx.clearRect(0,0,1160,480);ctx.lineJoin='round';ctx.lineCap='round';
