@@ -5,7 +5,7 @@
 *{box-sizing:border-box}body{margin:0;background:#10171e;color:#edf3fa;font:16px system-ui,sans-serif}main{max-width:1230px;margin:auto;padding:24px}header{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:end;gap:16px;margin-bottom:18px}small{color:#9cc0d6;letter-spacing:.13em;font-weight:700}h1{margin:4px 0;font-size:clamp(26px,4vw,42px)}button,select{font:inherit;color:inherit;background:#253744;border:1px solid #607c90;border-radius:8px;padding:8px 12px}button{cursor:pointer}button[aria-pressed=true]{background:#a3def4;color:#112734;border-color:#a3def4}button:focus-visible,select:focus-visible{outline:3px solid #ffe49d;outline-offset:2px}.tools,.legend,.parts{display:flex;flex-wrap:wrap;gap:10px;align-items:center}.legend{font-size:14px;padding:12px 0;gap:12px 24px}.legend i{display:inline-block;width:20px;height:10px;border-radius:3px;margin-right:7px;border:1px solid #b6bdc2}.board{overflow:auto;background:#151f28;border:1px solid #3b4e5d;border-radius:14px}canvas{width:100%;min-width:760px;display:block}.detail{margin-top:12px;background:#19252f;border-radius:12px;padding:14px 18px}.detail h2{margin:10px 0 4px;font-size:20px}p{margin:4px 0;color:#cbd8e3;line-height:1.5}.status{color:#a8c4d6;font-size:14px}.parts button{font-size:14px}a{color:#a8d9f2}
 .system{margin-bottom:12px}.system>h2{font-size:17px;margin:0 0 5px;color:#cce5f3}.system-body{display:grid;grid-template-columns:minmax(0,1fr) minmax(245px,29%);gap:10px;align-items:stretch}.system .detail{margin-top:0}.system canvas{min-width:600px}.system .parts{gap:5px}.system .parts button{padding:4px 7px;font-size:12px}.system .detail p{font-size:14px}.system .detail h2{font-size:16px}@media(max-width:800px){.system-body{grid-template-columns:1fr}} 
 .gauges{display:flex;gap:10px;margin:0 0 7px;font-variant-numeric:tabular-nums}.gauges span{padding:3px 9px;border:1px solid #516674;border-radius:6px;color:#a5e3ff}.gauges span+span{color:#ffc5c5}.gauges output{font-weight:700;margin-left:4px}</style>
-<main><header><div><small>310S AUTOMOTIVE TRAINING</small><h1>A/C Refrigerant Simulator</h1><p>Compare fixed-orifice and thermostatic expansion valve systems.</p></div><div class="tools"><button id="play" type="button">Pause flow</button><label for="speed">Animation speed</label><select id="speed"><option value=".4">Slow</option><option value="1" selected>Normal</option><option value="2">Fast</option></select></div></header>
+<main><header><div><small>310S AUTOMOTIVE TRAINING</small><h1>A/C Refrigerant Simulator</h1><p>Compare orifice tube, TXV and EEV systems. Click the condenser or evaporator for temperature and phase-change details.</p></div><div class="tools"><button id="play" type="button">Pause flow</button><label for="speed">Animation speed</label><select id="speed"><option value=".4">Slow</option><option value="1" selected>Normal</option><option value="2">Fast</option></select></div></header>
 <div class="legend" id="legend"></div>
 <section class="detail" style="margin-bottom:14px" aria-labelledby="machine-title">
 <h2 id="machine-title">R-134a A/C machine</h2>
@@ -19,7 +19,7 @@
 <div class="detail"><div class="parts" data-role="parts" aria-label="Explore components"></div><div aria-live="polite"><h2 data-role="heading"></h2><p data-role="description"></p></div></div>
 </div><section data-role="zoom" class="detail" hidden><h2 data-role="zoomTitle"></h2><label data-role="loadControl">Evaporator heat load <select data-role="heat"><option value="low">Lower</option><option value="high">Higher</option></select></label>
 <div style="overflow:auto"><canvas data-role="cut" width="960" height="300" style="max-width:960px;min-width:660px" role="img" aria-label="Enlarged metering device cutaway"></canvas></div><p data-role="zoomText"></p></section></section></template>
-<p class="status">Colors show refrigerant state during operation. Alternating blue or red marks show a liquid–vapour mixture. Component cutaways are simplified. Animation speed is for viewing.</p>
+<p class="status">R-134a teaching estimates: saturation temperatures follow approximate pressure-temperature data; discharge, liquid and suction temperatures use illustrative offsets. Pressure drops through heat exchangers and humidity are neglected. Not vehicle specifications.</p><p class="status">Colors show refrigerant state during operation. Alternating blue or red marks show a liquid–vapour mixture. Component cutaways are simplified. Animation speed is for viewing.</p>
 <p class="status"><a href="https://www.4s.com/media/3793/2017_4s_successful-replacement-trifold_brochure.pdf">Reference diagram from Four Seasons</a></p>
 </main>
 <script>
@@ -34,6 +34,7 @@ for(const [key,label] of Object.entries({lpLiquid:'Low-pressure liquid',lpGas:'L
  legend.append(item);
 }
 let valveOpening=.55;
+const livePressures=[null,null,null];
 function createSystem(txv,electronic=false){
 const root=document.querySelector('#system-template').content.firstElementChild.cloneNode(true);
 root.querySelector('h2').textContent=electronic?'Electronic expansion valve (EEV)':txv?'Thermostatic expansion valve (TXV)':'Fixed orifice tube';
@@ -136,7 +137,83 @@ function fittings(x,y){
  box(x-9,y-9,18,18,metal(x-9,y-9,18,18),'#d0d9de');
 }
 let selected=0,phase=0;
+let thermal=null;
 let circulating=false, clutchEngaged=false, pulleyPhase=0, shaftPhase=0, clutchStatus='Compressor off';
+function renderThermal(){
+ const i=electronic?2:txv?1:0;
+ const live=livePressures[i];
+ if(!live)return;
+ const [lo,hi]=live;
+ function tag(x,y,w,p,color,px,py){
+  stroke([[x+w/2,y+28],[px,py]],color,1.5);
+  box(x,y,w,28,'#101b24',color);
+  label(Math.round(p)+' psig',x+8,y+19,'#f3f8fc',15);
+ }
+ tag(133,49,95,hi,'#ff9d9d',180,112);
+ tag(650,35,95,hi,'#ff9d9d',680,112);
+ tag(1002,139,95,lo,'#82dbff',984,155);
+ tag(590,400,95,lo,'#82dbff',640,372);
+ tag(128,365,95,lo,'#82dbff',226,385);
+ label('Gas → liquid',350,55,'#ffc5c5',18);
+ label('Liquid → gas',850,425,'#a5e3ff',18);
+}
+function drawHeatExchanger(){
+ const evap=selected===3, W=960,H=380;
+ if(part('cut').height!==H)part('cut').height=H;
+ const g=cut;
+ g.clearRect(0,0,W,H);
+ const text=(v,x,y,c='#edf3fa',size=16)=>{g.fillStyle=c;g.font='600 '+size+'px system-ui';g.fillText(v,x,y);};
+ const line=(pts,c,w=2,dash=[])=>{g.beginPath();pts.forEach(([x,y],i)=>i?g.lineTo(x,y):g.moveTo(x,y));g.strokeStyle=c;g.lineWidth=w;g.setLineDash(dash);g.stroke();g.setLineDash([]);};
+ const rect=(x,y,w,h,c)=>{g.fillStyle=c;g.fillRect(x,y,w,h);};
+ const arrow=(x,y1,y2,c)=>{line([[x,y1],[x,y2]],c,2);const d=Math.sign(y2-y1);line([[x-5,y2-7*d],[x,y2],[x+5,y2-7*d]],c,2);};
+ const ok=thermal&&thermal.valid;
+ const t=v=>ok?Number(v).toFixed(1)+' °C':'—';
+ const p=ok?Math.round(evap?thermal.lo:thermal.hi)+' psig':'—';
+ const b=thermal?.b,c=thermal?.c,a=thermal?.a;
+ const stages=evap?[
+ ['Liquid + flash vapour',b,'Latent heat begins'],
+ ['Liquid + more vapour',b,'Latent heat absorbed'],
+ ['Last liquid boils',b,'Latent heat absorbed'],
+ ['Vapour only',b+5,'Sensible heat absorbed']
+ ]:[
+ ['Hot vapour',c+25,'Sensible heat rejected'],
+ ['Vapour starts condensing',c,'Latent heat rejected'],
+ ['Last vapour condenses',c,'Latent heat rejected'],
+ ['Liquid only',c-3,'Sensible heat rejected']
+ ];
+ const gas=evap?colours.lpGas:colours.hpGas,liquid=evap?colours.lpLiquid:colours.hpLiquid;
+ text(evap?'Cabin airflow →':'Outside airflow →',28,29,'#f8d69b',18);
+ text(evap?'Warm air '+t(a+5)+' → cooled air '+t(b+(a+5-b)*.32):'Outside air '+t(a)+' → warmer air (illustrative)',28,55,'#f8d69b');
+ line([[30,70],[920,70]],'#e6b66e',3);line([[910,64],[920,70],[910,76]],'#e6b66e',3);
+ for(let x=55;x<925;x+=40){line([[x,105],[x+12,118],[x,131],[x+12,144]],'#879aa5',2);arrow(x,evap?82:146,evap?146:82,'#f4b86d');}
+ rect(28,151,904,8,'#b8c6ce');rect(28,134,500,17,'#18242d');text('Metal tube wall — heat crosses; air and refrigerant stay separate',35,147,'#dce7ef',13);
+ rect(28,159,904,58,liquid);
+ for(let i=0;i<4;i++){
+  const x=28+i*226,frac=evap?[.23,.55,.84,1][i]:[1,.77,.35,0][i];
+  // Schematic phase distribution, not a quantitative void fraction.
+  // Solid colour is liquid; dispersed dots are vapour.
+  rect(x,159,226,58,'#172d3b');
+  const liquidHeight=58*(1-frac);
+  if(liquidHeight>0)rect(x,217-liquidHeight,226,liquidHeight,liquid);
+  const gasHeight=58-liquidHeight;
+  if(gasHeight>0){
+   const count=Math.max(3,Math.round(18*frac));
+   for(let k=0;k<count;k++){
+    const cx=x+6+((k*37+phase*.7)%214),cy=159+gasHeight*(.15+.7*((k*19)%43)/43);
+    const radius=Math.min(3.4,gasHeight*.12);
+    g.fillStyle=gas;g.beginPath();g.arc(cx,cy,radius,0,Math.PI*2);g.fill();
+   }
+  }
+  if(i>0)line([[x,159],[x,217]],'#c5d3dc',1,[4,5]);
+  text('→',x+95,197,'#ffffff',23);
+  text(stages[i][0],x+5,244,'#edf3fa',14);
+  text(t(stages[i][1])+' | '+p,x+5,269,evap?'#a5e3ff':'#ffc5c5',17);
+  text(stages[i][2],x+5,291,'#cbd8e3',13);
+ }
+ rect(28,217,904,8,'#b8c6ce');
+ text(evap?'Boiling: temperature stays constant while liquid and vapour coexist.':'Condensing: temperature stays constant while vapour and liquid coexist.',28,325,'#edf3fa',17);
+ text(ok?(thermal.held?'Last running example — clutch off or readings settling.':'Approximate normal operating values; phase illustration not to scale.'):'Waiting for normal operating readings; schematic remains visible.',28,355,'#a8c4d6',14);
+}
 function render(){
  ctx.clearRect(0,0,1160,480);ctx.lineJoin='round';ctx.lineCap='round';
  ctx.fillStyle='#18242d';ctx.fillRect(0,0,1160,480);
@@ -226,13 +303,20 @@ function render(){
   ctx.rotate(Math.atan2(e.y-e.sy,e.x-e.sx));
   stroke([[-3,-3],[2,0],[-3,3]],'#fff',2);ctx.restore();
  }
+renderThermal();
 }
 const parts=part('parts');
 const zoom=part('zoom'),heat=part('heat');
 const cut=part('cut').getContext('2d');
 function refreshCut(){
  const valve=electronic&&selected===ecvIndex;
- zoom.hidden=selected!==2&&!valve;
+ zoom.hidden=![1,2,3].includes(selected);
+ if(selected===1||selected===3){
+  part('loadControl').hidden=true;
+  part('zoomTitle').textContent=selected===3?'Inside the evaporator — heat absorption':'Inside the condenser — heat rejection';
+  part('zoomText').textContent=selected===3?'Cabin air loses heat through the metal fins and tube walls. Refrigerant boils at nearly constant temperature while both phases coexist. After all liquid boils, additional heat raises vapour temperature.':'Hot vapour first cools, then releases latent heat while condensing at nearly constant pressure and temperature. Once fully liquid, further heat rejection lowers liquid temperature. The condenser also rejects the work added by the compressor.';
+  drawHeatExchanger();return;
+ }
  if(zoom.hidden)return;
  
  if(valve){
@@ -250,6 +334,7 @@ function refreshCut(){
  drawCut();
 }
 function drawCut(){
+ if(selected===1||selected===3){drawHeatExchanger();return;}
  const high=heat.value==='high';
  const rect=(x,y,w,h,c)=>{cut.fillStyle=c;cut.fillRect(x,y,w,h);};
  function path(points,c,width=3){
@@ -360,7 +445,8 @@ canvas.addEventListener('click',event=>{
  if(index>=0)selectPart(index);
 });
 selectPart(electronic?ecvIndex:0);
-return (distance,drive,engaged,flow,status)=>{
+return (distance,drive,engaged,flow,status,heat)=>{
+ thermal=heat;
  const changed=clutchEngaged!==engaged||circulating!==flow||clutchStatus!==status;
  clutchEngaged=engaged;
  circulating=flow;
@@ -368,8 +454,8 @@ return (distance,drive,engaged,flow,status)=>{
  pulleyPhase=(pulleyPhase+drive/22)%(2*Math.PI);
  if(clutchEngaged)shaftPhase=(shaftPhase+drive/22)%(2*Math.PI);
  phase=(phase+(engaged?distance:0))%(55*360*Math.PI);
- if(changed||drive)render();
- if(!zoom.hidden && distance && (flow||electronic&&selected===ecvIndex))drawCut();
+ if(changed||drive||heat)render();
+ if(!zoom.hidden && (selected===1||selected===3||distance&&(flow||electronic&&selected===ecvIndex)))drawCut();
 };
 }
 const systems=[createSystem(false),createSystem(true),createSystem(true,true)];
@@ -465,6 +551,7 @@ function updateGauges(now,dt){
   if(stalled)targets=[target,outlet];
   row.forEach((value,side)=>{
    row[side]=value+(targets[side]-value)*(1-Math.exp(-dt/(operating?750:1200)));
+   livePressures[i]=row;
    const pressure=row[side];
    const text=pressure<0
     ?(-pressure*2.036).toFixed(1)+' inHg vacuum'
@@ -480,11 +567,24 @@ function refreshPlay(){play.textContent=running?'Pause flow':'Play flow';}
 play.onclick=()=>{running=!running;refreshPlay();};
 refreshPlay();
 let previous;
+const pt=[[-20,4.5],[-10,14.5],[0,27.9],[5,35.1],[10,45.4],[20,68.4],[30,97.2],[40,132.9],[50,176.3],[60,229.1],[70,293.5]];
+function sat(p){for(let i=1;i<pt.length;i++){if(p<=pt[i][1]){const [a,b]=pt[i-1],[c,d]=pt[i];return a+(p-b)*(c-a)/(d-b);}}return NaN;}
+const lastRunningThermal=systems.map(()=>null);
+function thermalModel(i,operating){
+ const [lo,hi]=readings[i],a=[21,27,32,38][Number(ambient.value)],b=sat(lo),c=sat(hi);
+ const normal=operating&&fault.value==='none';
+ const valid=normal&&clutches[i]&&lo>=pt[0][1]&&Number.isFinite(c)&&c>a+3&&b<a;
+ const current={lo,hi,a,b,c,valid,held:false};
+ if(!normal){lastRunningThermal[i]=null;return current;}
+ if(valid){lastRunningThermal[i]=current;return current;}
+ if(lastRunningThermal[i])return {...lastRunningThermal[i],held:true};
+ return current;
+}
 function tick(now){
  const dt=previous===undefined?0:Math.min(now-previous,50);
  const operating=updateGauges(now,dt);
  const distance=running&&operating?dt*.09*Number(speed.value):0;
- systems.forEach((advance,i)=>advance(i===2?distance*(.4+valveOpening):distance,distance,clutches[i],clutches[i]&&fault.value!=='plug',clutchLabels[i]));
+ systems.forEach((advance,i)=>advance(i===2?distance*(.4+valveOpening):distance,distance,clutches[i],clutches[i]&&fault.value!=='plug',clutchLabels[i],thermalModel(i,operating)));
  previous=now;
  requestAnimationFrame(tick);
 }
