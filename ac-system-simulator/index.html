@@ -15,11 +15,11 @@
 <p id="charge-status"></p><p id="machine-note" aria-live="polite"></p>
 <p class="status">Illustrative gauge readings at sea level. Service steps are time-compressed. Use the vehicle charge specification and machine instructions for actual service. <a href="https://www.robinair.com/sites/default/files/documents/535933_E_0.pdf">Machine reference</a></p>
 </section><div id="systems"></div>
-<template id="system-template"><section class="system"><h2></h2><p class="gauges" data-role="gauges"><span>Low <canvas data-role="low-dial" width="240" height="200" style="width:125px;min-width:0" aria-hidden="true"></canvas><output data-role="low"></output></span><span>High <canvas data-role="high-dial" width="240" height="200" style="width:125px;min-width:0" aria-hidden="true"></canvas><output data-role="high"></output></span></p><div class="system-body"><div class="board"><canvas data-role="diagram" width="1160" height="480" role="img" aria-label="Clickable refrigerant circuit"></canvas></div>
+<template id="system-template"><section class="system"><h2></h2><p class="gauges" data-role="gauges"><span>Low <canvas data-role="low-dial" width="240" height="200" style="width:125px;min-width:0" aria-hidden="true"></canvas><output data-role="low"></output></span><span>High <canvas data-role="high-dial" width="240" height="200" style="width:125px;min-width:0" aria-hidden="true"></canvas><output data-role="high"></output></span></p><div class="system-body"><div class="board"><canvas data-role="diagram" width="1160" height="650" role="img" aria-label="Clickable refrigerant circuit"></canvas></div>
 <div class="detail"><div class="parts" data-role="parts" aria-label="Explore components"></div><div aria-live="polite"><h2 data-role="heading"></h2><p data-role="description"></p></div></div>
 </div><section data-role="zoom" class="detail" hidden><h2 data-role="zoomTitle"></h2><label data-role="loadControl">Evaporator heat load <select data-role="heat"><option value="low">Lower</option><option value="high">Higher</option></select></label>
 <div style="overflow:auto"><canvas data-role="cut" width="960" height="300" style="max-width:960px;min-width:660px" role="img" aria-label="Enlarged metering device cutaway"></canvas></div><p data-role="zoomText"></p></section></section></template>
-<p class="status">Colors show refrigerant state during operation. Alternating blue or red marks show a liquid–vapour mixture. Component cutaways are simplified. Animation speed is for viewing.</p>
+<p class="status">R-134a teaching estimates: saturation temperatures follow approximate pressure-temperature data; discharge, liquid and suction temperatures use illustrative offsets. Pressure drops through heat exchangers and humidity are neglected. Not vehicle specifications.</p><p class="status">Colors show refrigerant state during operation. Alternating blue or red marks show a liquid–vapour mixture. Component cutaways are simplified. Animation speed is for viewing.</p>
 <p class="status"><a href="https://www.4s.com/media/3793/2017_4s_successful-replacement-trifold_brochure.pdf">Reference diagram from Four Seasons</a></p>
 </main>
 <script>
@@ -136,10 +136,38 @@ function fittings(x,y){
  box(x-9,y-9,18,18,metal(x-9,y-9,18,18),'#d0d9de');
 }
 let selected=0,phase=0;
+let thermal=null;
 let circulating=false, clutchEngaged=false, pulleyPhase=0, shaftPhase=0, clutchStatus='Compressor off';
+function renderThermal(){
+ if(!thermal)return;
+ const {lo,hi,b,c,a,valid}=thermal;
+ const t=v=>v.toFixed(1)+' °C',p=v=>Math.round(v)+' psig';
+ function tag(x,y,w,name,temp,pressure,color){
+ box(x,y,w,45,'#101b24',color);label(name,x+7,y+15,color,12);label(t(temp)+' | '+p(pressure),x+7,y+33,'#f3f8fc',15);
+ }
+ if(valid){
+ tag(110,15,205,'High-pressure gas',c+25,hi,'#ff9d9d');
+ tag(340,15,230,'Condensing: gas to liquid',c,hi,'#ff9d9d');
+ tag(588,15,180,'High-pressure liquid',c-3,hi,'#ff9d9d');
+ tag(925,15,220,'Low-pressure liquid + vapour',b,lo,'#82dbff');
+ tag(900,402,245,'Evaporator outlet: low gas',b+5,lo,'#82dbff');
+ tag(25,429,240,'Compressor inlet: low gas',b+5,lo,'#82dbff');
+ }
+ box(14,486,1132,150,'#101b24','#526775');
+ label('EVAPORATOR — HEAT CROSSES THE METAL WALL; AIR DOES NOT',30,510,'#e8f2fb',17);
+ if(!valid){label('Teaching temperatures shown during normal engaged operation. Gauges remain active.',30,549,'#cbd8e3',16);return;}
+ const cabin=a+5,outlet=b+(cabin-b)*.32;
+ label('Cabin air: '+t(cabin)+' to '+t(outlet)+' (illustrative)',35,539,'#f8d69b',16);
+ stroke([[35,558],[1120,558]],'#aabac4',5);
+ for(let x=60;x<1090;x+=90){stroke([[x,545],[x,575]],'#f4b86d',2);stroke([[x-4,570],[x,575],[x+4,570]],'#f4b86d',2);}
+ ['Liquid + vapour','More vapour','Nearly all vapour','Vapour only'].forEach((state,i)=>{
+ const x=35+i*270;box(x,580,255,45,'#193549','#4e86aa');
+ label(state,x+9,597,'#e0f5ff',14);label(t(i===3?b+5:b)+' | '+p(lo),x+9,615,'#e0f5ff',14);
+ });
+}
 function render(){
- ctx.clearRect(0,0,1160,480);ctx.lineJoin='round';ctx.lineCap='round';
- ctx.fillStyle='#18242d';ctx.fillRect(0,0,1160,480);
+ ctx.clearRect(0,0,1160,650);ctx.lineJoin='round';ctx.lineCap='round';
+ ctx.fillStyle='#18242d';ctx.fillRect(0,0,1160,650);
  for(let x=20;x<1160;x+=20)for(let y=20;y<480;y+=20){ctx.fillStyle='#293943';ctx.fillRect(x,y,1.5,1.5);}
  components.forEach(([, ,bounds],i)=>box(...bounds,'#243541',i===selected?'#a1deff':'#526775'));
  core(294,100,326,78);
@@ -226,6 +254,7 @@ function render(){
   ctx.rotate(Math.atan2(e.y-e.sy,e.x-e.sx));
   stroke([[-3,-3],[2,0],[-3,3]],'#fff',2);ctx.restore();
  }
+renderThermal();
 }
 const parts=part('parts');
 const zoom=part('zoom'),heat=part('heat');
@@ -360,7 +389,8 @@ canvas.addEventListener('click',event=>{
  if(index>=0)selectPart(index);
 });
 selectPart(electronic?ecvIndex:0);
-return (distance,drive,engaged,flow,status)=>{
+return (distance,drive,engaged,flow,status,heat)=>{
+ thermal=heat;
  const changed=clutchEngaged!==engaged||circulating!==flow||clutchStatus!==status;
  clutchEngaged=engaged;
  circulating=flow;
@@ -368,7 +398,7 @@ return (distance,drive,engaged,flow,status)=>{
  pulleyPhase=(pulleyPhase+drive/22)%(2*Math.PI);
  if(clutchEngaged)shaftPhase=(shaftPhase+drive/22)%(2*Math.PI);
  phase=(phase+(engaged?distance:0))%(55*360*Math.PI);
- if(changed||drive)render();
+ if(changed||drive||heat)render();
  if(!zoom.hidden && distance && (flow||electronic&&selected===ecvIndex))drawCut();
 };
 }
@@ -480,11 +510,14 @@ function refreshPlay(){play.textContent=running?'Pause flow':'Play flow';}
 play.onclick=()=>{running=!running;refreshPlay();};
 refreshPlay();
 let previous;
+const pt=[[-20,4.5],[-10,14.5],[0,27.9],[5,35.1],[10,45.4],[20,68.4],[30,97.2],[40,132.9],[50,176.3],[60,229.1],[70,293.5]];
+function sat(p){for(let i=1;i<pt.length;i++){if(p<=pt[i][1]){const [a,b]=pt[i-1],[c,d]=pt[i];return a+(p-b)*(c-a)/(d-b);}}return NaN;}
+function thermalModel(i,operating){const [lo,hi]=readings[i],a=[21,27,32,38][Number(ambient.value)],b=sat(lo),c=sat(hi);return {lo,hi,a,b,c,valid:operating&&clutches[i]&&fault.value==='none'&&lo>=pt[0][1]&&Number.isFinite(c)&&c>a+3&&b<a};}
 function tick(now){
  const dt=previous===undefined?0:Math.min(now-previous,50);
  const operating=updateGauges(now,dt);
  const distance=running&&operating?dt*.09*Number(speed.value):0;
- systems.forEach((advance,i)=>advance(i===2?distance*(.4+valveOpening):distance,distance,clutches[i],clutches[i]&&fault.value!=='plug',clutchLabels[i]));
+ systems.forEach((advance,i)=>advance(i===2?distance*(.4+valveOpening):distance,distance,clutches[i],clutches[i]&&fault.value!=='plug',clutchLabels[i],thermalModel(i,operating)));
  previous=now;
  requestAnimationFrame(tick);
 }
