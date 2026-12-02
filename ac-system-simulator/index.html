@@ -140,12 +140,13 @@ let thermal=null;
 let circulating=false, clutchEngaged=false, pulleyPhase=0, shaftPhase=0, clutchStatus='Compressor off';
 function renderThermal(){
  if(!thermal)return;
- const {lo,hi,b,c,a,valid}=thermal;
+ const {lo,hi,b,c,a,valid,held}=thermal;
  const t=v=>v.toFixed(1)+' °C',p=v=>Math.round(v)+' psig';
  function tag(x,y,w,name,temp,pressure,color){
  box(x,y,w,45,'#101b24',color);label(name,x+7,y+15,color,12);label(t(temp)+' | '+p(pressure),x+7,y+33,'#f3f8fc',15);
  }
  if(valid){
+ label(held?'Last running readings — clutch off':'Running refrigerant readings',30,473,'#cbd8e3',13);
  tag(110,15,205,'High-pressure gas',c+25,hi,'#ff9d9d');
  tag(340,15,230,'Condensing: gas to liquid',c,hi,'#ff9d9d');
  tag(588,15,180,'High-pressure liquid',c-3,hi,'#ff9d9d');
@@ -155,7 +156,7 @@ function renderThermal(){
  }
  box(14,486,1132,150,'#101b24','#526775');
  label('EVAPORATOR — HEAT CROSSES THE METAL WALL; AIR DOES NOT',30,510,'#e8f2fb',17);
- if(!valid){label('Teaching temperatures shown during normal engaged operation. Gauges remain active.',30,549,'#cbd8e3',16);return;}
+ if(!valid){label('Waiting for normal operating readings. Gauges remain active.',30,549,'#cbd8e3',16);return;}
  const cabin=a+5,outlet=b+(cabin-b)*.32;
  label('Cabin air: '+t(cabin)+' to '+t(outlet)+' (illustrative)',35,539,'#f8d69b',16);
  stroke([[35,558],[1120,558]],'#aabac4',5);
@@ -512,7 +513,17 @@ refreshPlay();
 let previous;
 const pt=[[-20,4.5],[-10,14.5],[0,27.9],[5,35.1],[10,45.4],[20,68.4],[30,97.2],[40,132.9],[50,176.3],[60,229.1],[70,293.5]];
 function sat(p){for(let i=1;i<pt.length;i++){if(p<=pt[i][1]){const [a,b]=pt[i-1],[c,d]=pt[i];return a+(p-b)*(c-a)/(d-b);}}return NaN;}
-function thermalModel(i,operating){const [lo,hi]=readings[i],a=[21,27,32,38][Number(ambient.value)],b=sat(lo),c=sat(hi);return {lo,hi,a,b,c,valid:operating&&clutches[i]&&fault.value==='none'&&lo>=pt[0][1]&&Number.isFinite(c)&&c>a+3&&b<a};}
+const lastRunningThermal=systems.map(()=>null);
+function thermalModel(i,operating){
+ const [lo,hi]=readings[i],a=[21,27,32,38][Number(ambient.value)],b=sat(lo),c=sat(hi);
+ const normal=operating&&fault.value==='none';
+ const valid=normal&&clutches[i]&&lo>=pt[0][1]&&Number.isFinite(c)&&c>a+3&&b<a;
+ const current={lo,hi,a,b,c,valid,held:false};
+ if(!normal){lastRunningThermal[i]=null;return current;}
+ if(valid){lastRunningThermal[i]=current;return current;}
+ if(lastRunningThermal[i])return {...lastRunningThermal[i],held:true};
+ return current;
+}
 function tick(now){
  const dt=previous===undefined?0:Math.min(now-previous,50);
  const operating=updateGauges(now,dt);
