@@ -102,7 +102,7 @@
 <path d="M330 420H604l2 12H329Z" fill="#1c2e3c" stroke="#8fa3b0" stroke-width="2"/>
 <path d="M329 432H606l-9 103H343Z" fill="url(#tank)" stroke="#889eaa" stroke-width="2"/>
 <path d="M352 525h236" stroke="#516c7b" stroke-width="3"/>
-<path d="M341 438H594l-4 80H350Z" fill="#142a39" stroke="#4f6878" stroke-width="1.5"/><use href="#bolt" x="335" y="427"/><use href="#bolt" x="465" y="427"/><use href="#bolt" x="602" y="427"/>
+<path d="M341 438H602l-4 80H350Z" fill="#142a39" stroke="#4f6878" stroke-width="1.5"/><use href="#bolt" x="335" y="427"/><use href="#bolt" x="465" y="427"/><use href="#bolt" x="602" y="427"/>
 <path d="M317 233H620V298H317Z" fill="url(#castMetal)" stroke="#c7d1d4" stroke-width="2"/>
 <path d="M332 242H605V285H332Z" fill="#213847" stroke="#879fa9"/>
 <path d="M319 298H617" stroke="#152834" stroke-width="5"/><path d="M319 301H617" stroke="#c2c8bf" stroke-width="1"/>
@@ -110,8 +110,9 @@
 <path d="M333 209h268" stroke="#4a6474" stroke-width="4"/>
 <use href="#bolt" x="330" y="222"/><use href="#bolt" x="611" y="222"/>
 <g id="jackets"></g>
-<path d="M351 497H590" stroke="#758a93" stroke-width="8"/><path d="M351 494H590" stroke="#bdc8ce" stroke-width="2"/>
+<g id="crankshaft"></g>
 <g id="rods"></g><g id="pistons"></g>
+<text x="467" y="552" class="sub" text-anchor="middle">Crankshaft &amp; counterweights</text>
 <use href="#bolt" x="330" y="312"/><use href="#bolt" x="606" y="312"/><use href="#bolt" x="339" y="413"/><use href="#bolt" x="595" y="413"/>
 <path d="M312 249h15v24h-15m295-24h18v24h-18" fill="url(#polished)" stroke="#a3b7c3"/>
 <text x="468" y="177" class="elementTitle" text-anchor="middle">Cylinder head</text>
@@ -323,8 +324,30 @@ function svgPart(parent, tag, attributes){
   parent.appendChild(element);
   return element;
 }
+// The longitudinal cutaway projects the crank throw into a shallow depth view.
+const crankshaft = $('crankshaft');
+const crankRadius = 35;
+const rodLength = 103;
+const crankAxisY = 462;
+const crankDepthScale = .35;
+svgPart(crankshaft,'rect',{x:338,y:455,width:272,height:14,rx:6,fill:'url(#polished)',stroke:'#a8b7be','stroke-width':1});
+svgPart(crankshaft,'path',{d:'M341 459H608',fill:'none',stroke:'#e4ebeb','stroke-width':1});
+for(const x of [343,406,476,546,604]){
+  svgPart(crankshaft,'path',{d:`M${x-6} 432V453H${x+6}V432`,fill:'url(#castSide)',stroke:'#8198a5','stroke-width':1});
+  svgPart(crankshaft,'rect',{x:x-9,y:452,width:18,height:22,rx:4,fill:'url(#castMetal)',stroke:'#30495a','stroke-width':1});
+  svgPart(crankshaft,'path',{d:`M${x-7} 463H${x+7}`,stroke:'#b3c3ca','stroke-width':2});
+  svgPart(crankshaft,'circle',{cx:x-5,cy:470,r:1.6,fill:'#1c303e'});
+  svgPart(crankshaft,'circle',{cx:x+5,cy:470,r:1.6,fill:'#1c303e'});
+}
 for(let i=0;i<4;i++){
   const x = 354+i*70;
+  const crankPlane = svgPart(crankshaft,'g',{transform:`translate(${x+17} ${crankAxisY}) scale(${crankDepthScale} 1)`});
+  const crankWeb = svgPart(crankPlane,'g',{id:'crankWeb'+i});
+  svgPart(crankWeb,'path',{d:'M-11-2Q-28 13-23 31Q-19 42 0 43Q19 42 23 31Q28 13 11-2Z',fill:'url(#castSide)',stroke:'#a6b9c3','stroke-width':1.5});
+  svgPart(crankWeb,'path',{d:'M-11-35Q-17-22-12 7H12Q17-22 11-35Z',fill:'url(#polished)',stroke:'#778e9b','stroke-width':1.5});
+  svgPart(crankWeb,'circle',{cy:-35,r:8,fill:'url(#polished)',stroke:'#e5eceb','stroke-width':1});
+  svgPart(crankWeb,'circle',{r:7,fill:'#304956',stroke:'#c6d1d4','stroke-width':1});
+
   svgPart(jackets,'path',{
     d:`M${x-13} 305h60v109h-60Z M${x-2} 308v100h38V308Z`,
     fill:'#239fd2','fill-opacity':'.28','fill-rule':'evenodd','data-coolant':'true'
@@ -361,12 +384,12 @@ for(const p of particles){const {el,key,offset}=p,path=$(key),info=partInfo[key]
 const heaterT=heaterOn()?state.temp-12:state.temp-4;radTubes.setAttribute('stroke',coolantColor(state.radOut));for(const n of radTubes.children){n.setAttribute('stroke',coolantColor(lerp(state.radIn,state.radOut,(+n.getAttribute('x1')-939)/190)))}for(const n of heaterTubes.children)n.setAttribute('stroke',coolantColor(lerp(state.temp,heaterT,(+n.getAttribute('x1')-82)/90)));jackets.setAttribute('opacity',1);$('impeller').setAttribute('transform','translate(690 363) rotate('+(state.particleTime*300*pumpFraction())+')');$('fanRotor').setAttribute('transform','translate(1036 346) rotate('+state.fanAngle+')');for(const piston of pistons.children){
   const k=+piston.dataset.index, x=371+k*70;
   const crankAngle=state.particleTime*5+([0,Math.PI,Math.PI,0][k]);
-  // The crown stops 7 units below the head gasket at TDC.
-  // The cap's upper edge meets the block/pan junction at TDC,
-  // and its centre reaches the crankshaft at BDC.
-  const strokeFraction=(1-Math.cos(crankAngle))*.5;
-  const wristY=324+70*strokeFraction;
-  const pinX=x, pinY=wristY+103;
+  // Slider-crank geometry retains the 70-unit stroke and head clearance.
+  const throwDepth=crankRadius*Math.sin(crankAngle);
+  const pinX=x+crankDepthScale*throwDepth;
+  const pinY=crankAxisY-crankRadius*Math.cos(crankAngle);
+  const wristY=pinY-Math.sqrt(rodLength*rodLength-throwDepth*throwDepth);
+  $('crankWeb'+k).setAttribute('transform','rotate('+(crankAngle*180/Math.PI)+')');
   piston.setAttribute('transform','translate('+x+' '+wristY+')');
   $('rod'+k).setAttribute('d','M'+x+' '+wristY+'L'+pinX+' '+pinY);
   $('crankPin'+k).setAttribute('cx',pinX);
@@ -425,7 +448,7 @@ $('tempSlider').addEventListener('input',e=>setManual(e.target.value));$('manual
 
 const inspectionViews = {
   all:{box:'0 0 1200 670',title:'Cooling system cutaway',text:'Choose a component to enlarge its cutaway and follow the coolant through it.'},
-  engine:{box:'300 190 335 370',title:'Engine water jackets',text:'Coolant surrounds the cylinder liners and flows through the cylinder head. These passages collect heat from the metal and carry it toward the thermostat and heater circuit.'},
+  engine:{box:'300 190 335 370',title:'Engine water jackets',text:'Coolant surrounds the cylinder liners and flows through the cylinder head. These passages collect heat from the metal and carry it toward the thermostat and heater circuit. Below the liners, the crankshaft turns on its main journals, and the connecting rods follow the offset crankpins.'},
   thermostat:{box:'617 111 137 112',title:'Thermostat cutaway',text:'The wax element expands as the coolant warms and lifts the poppet from its seat. Radiator flow increases while bypass flow is reduced. Use Manual temperature demo to inspect the opening motion.'},
   pump:{box:'593 300 180 185',title:'Water pump cutaway',text:'The rotating impeller draws coolant into its centre and accelerates it toward the outside of the volute. The pump feeds the engine water jackets. The lower hose, bypass and heater return join the inlet side.'},
   radiator:{box:'900 166 265 410',title:'Radiator and electric fan',text:'Hot coolant enters the upper tank and passes through the core tubes to the lower tank. Heat passes through the fins to the air. The electric fan draws air through the core when temperature control requests it.'},
