@@ -1,46 +1,14 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Cooling System Simulator | 2D Training Lab</title>
-<style>
-:root{font-family:Inter,'Segoe UI',system-ui,sans-serif;color:#e7f1fc;background:#071323;color-scheme:dark}*{box-sizing:border-box}body{margin:0}header{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;padding:16px 24px;border-bottom:1px solid #28435d;background:#0e2136}h1{font-size:21px;margin:0 0 4px}small,.muted{color:#a9c0d4}.topnote{font-size:12px;color:#bed1e0}.layout{display:grid;grid-template-columns:minmax(0,1fr) 320px;min-height:80vh}.main{min-width:0;padding:14px 17px;background:#0a1728}.panel{border:1px solid #294660;border-radius:12px;background:#102339;overflow:hidden}.panelhead{display:flex;gap:8px;align-items:center;justify-content:space-between;padding:10px 14px;background:#142e48;border-bottom:1px solid #274761}.panelhead h2{font-size:15px;margin:0}.tag{font-size:12px;color:#85d7fa}.diagram{width:100%;display:block;aspect-ratio:1200 / 670;background:#081728}svg text{font-family:Inter,Arial,sans-serif;user-select:none}.elementTitle{fill:#eff8ff;font-weight:700;font-size:19px}.sub{fill:#adcae1;font-size:13px}.minor{fill:#bdd0df;font-size:12px}.flowpath{fill:none;stroke-width:14;stroke-linecap:round;stroke-linejoin:round}.pipe{fill:none;stroke:#304c60;stroke-width:27;stroke-linecap:round;stroke-linejoin:round}.collar{fill:#9caebb;stroke:#294358;stroke-width:3}.flowpath.running{stroke-dasharray:22 13;animation:flow 1.1s linear infinite}@keyframes flow{to{stroke-dashoffset:-70}}.water{fill:#103c59;stroke:#477b9b;stroke-width:2}.readings{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-top:12px}.metric{border:1px solid #294a60;border-radius:9px;padding:12px;background:#13283d}.metric label{color:#aac6dc;font-size:12px;display:block}.metric strong{display:block;font-size:23px;margin:3px 0}.below{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(230px,.75fr);gap:12px;margin-top:12px}.graphwrap{padding:12px}.graph{width:100%;height:200px;display:block}.explain{padding:15px;font-size:13px;line-height:1.6;color:#c2d5e5}.explain strong{color:#fff}.legend{display:flex;gap:13px;flex-wrap:wrap;padding:10px 14px;border-top:1px solid #2c475c;font-size:12px;color:#bcd3e6}.dot{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:5px}.sidebar{border-left:1px solid #2b4359;background:#102137;padding:16px 18px;overflow:auto}.sidebar h2{font-size:15px;margin:5px 0 13px}.control{margin:15px 0}.control label{display:flex;justify-content:space-between;gap:12px;font-size:13px;margin-bottom:7px}.value{font-variant-numeric:tabular-nums;font-weight:700;color:#91e2ff}input[type=range]{width:100%;accent-color:#4fc2ff;cursor:pointer}select,button{background:#1d3e58;color:#edf7ff;border:1px solid #3a6685;border-radius:8px;padding:10px;font:inherit}select{width:100%;font-size:13px}button{cursor:pointer;font-size:13px;font-weight:650}button:hover{background:#2b5676}button.primary{background:#1382bb;border-color:#38b8f3}button.active{outline:2px solid #79ddff}.buttons{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin:10px 0}.sep{border:0;border-top:1px solid #2e4b62;margin:19px 0}.guide{font-size:12px;color:#b1c9dc;line-height:1.55}.tempstrip{height:11px;border-radius:10px;background:linear-gradient(90deg,#1687ef 0%,#3ac9f3 30%,#6cce9c 48%,#ffc15a 70%,#fa5146 100%)}.tempmarks{display:flex;justify-content:space-between;font-size:10px;color:#a8c3d6;margin-top:5px}.alarm{color:#ffbbaa;font-weight:700}.hidden{display:none}footer{padding:13px 22px;background:#091625;color:#9bb4c7;font-size:11px;border-top:1px solid #253d50}.gaugeBox{padding:8px 12px 14px;text-align:center}.gaugeBox svg{display:block;width:min(100%,540px);margin:0 auto;max-height:252px}.gaugeSub{display:flex;justify-content:center;gap:26px;flex-wrap:wrap;margin:0 0 8px;font-size:13px;color:#bad2e3}.gaugeSub strong{color:#f2f9ff;font-variant-numeric:tabular-nums}.gaugeBox small{font-size:11px;line-height:1.5;display:block}@media(max-width:1050px){.layout{grid-template-columns:1fr}.sidebar{border-left:0;border-top:1px solid #2e4b62}.readings{grid-template-columns:repeat(2,1fr)}}@media(max-width:700px){.main{padding:7px}.below{grid-template-columns:1fr}.readings{gap:5px}.metric{padding:8px}.metric strong{font-size:18px}header{padding:12px}.diagram{min-width:610px}.diagramScroll{overflow-x:auto}}
-</style><style>
-.drivePanel{border:1px solid #35516b;border-radius:12px;background:#0d1d30;padding:13px;margin:10px 0 19px}.driveTitle{font-size:15px;font-weight:750;color:#e9f4ff}.driveMetrics{display:grid;grid-template-columns:1fr;gap:8px;margin:12px 0}.driveMetrics span{display:flex;justify-content:space-between;font-size:13px;color:#afc6d9;gap:10px}.driveMetrics strong{color:#fff;font-variant-numeric:tabular-nums}.scenarioBar{display:flex;justify-content:space-between;gap:10px;padding-top:9px;border-top:1px solid #29445c;color:#8fcee5;font-size:12px}
 
-.drivingToolbar{background:#112b42;border:1px solid #37617e;border-radius:12px;padding:14px 17px;margin-bottom:14px}
-.driveTop{display:flex;align-items:center;justify-content:space-between;gap:20px;flex-wrap:wrap}.driveTop h2{font-size:16px;margin:0 0 5px}.driveTop p{margin:0;color:#adc8de;font-size:12px}.driveSelect{min-width:245px;flex:1;max-width:370px}.driveSelect label{display:block;font-size:12px;color:#bcd6e8;margin-bottom:6px}.driveSelect select{width:100%}.driveReadout{display:flex;align-items:baseline;gap:12px;flex-wrap:wrap;margin:10px 0;color:#b3cee1;font-size:12px}.driveReadout strong{color:#fff;font-size:14px}.driveReadout #drivePhase{color:#8ddcf8}.driveReadout #driveClock{margin-left:auto;color:#82a8be}.presetReadings{display:flex;flex-wrap:wrap;gap:10px}.presetReadings span{background:#0a1e30;border:1px solid #304d64;border-radius:7px;padding:7px 10px;font-size:12px;color:#c7dbec}.presetReadings strong{color:#fff;margin-left:6px;font-variant-numeric:tabular-nums}.customDriving{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;padding-top:8px}.customDriving[hidden],.presetReadings[hidden]{display:none}.customControl label{display:flex;justify-content:space-between;gap:8px;font-size:12px;color:#bfd6e7;margin-bottom:7px}.customControl strong{color:#fff;font-variant-numeric:tabular-nums}.customControl input{width:100%}@media(max-width:760px){.customDriving{grid-template-columns:1fr}.driveSelect{max-width:none}.driveReadout #driveClock{margin-left:0}}
-</style><style>
-.compactGauge{display:flex;align-items:center;gap:12px;padding:7px 17px;margin-bottom:14px;min-height:154px;overflow:visible}
-.compactGaugeText{flex:0 0 164px;display:flex;flex-direction:column;gap:6px}
-.compactGaugeText strong{font-size:13px;letter-spacing:.09em;color:#e5eff9}
-.compactGaugeText span{font-size:11px;color:#95afc3}
-.compactGaugeDial{flex:0 0 310px;max-width:100%}
-.compactGaugeDial svg{display:block;width:100%;height:auto;max-height:156px}
-.compactGaugeReadouts{display:flex;flex-direction:column;gap:8px;min-width:180px;flex:1}
-.compactGaugeReadouts .gaugeSub{justify-content:flex-start;gap:9px;flex-direction:column;margin:0;font-size:12px}
-.compactGaugeAlert{color:#ff9d8c;font-weight:700;font-size:12px;min-height:16px}
-@media(max-width:900px){.compactGauge{flex-wrap:wrap;gap:6px}.compactGaugeText{flex:1 0 150px}.compactGaugeDial{flex:0 1 295px}.compactGaugeReadouts{min-width:150px}}
-@media(max-width:560px){.compactGaugeDial{flex-basis:100%;max-width:340px;margin:auto}.compactGaugeReadouts{flex-basis:100%}.compactGaugeReadouts .gaugeSub{flex-direction:row;flex-wrap:wrap}}
-</style>
+
 <style>
-/* V14: compact dashboard thermometer in the right-hand control panel. */
-.sidebar .compactGauge{
-  display:flex;flex-direction:column;align-items:center;gap:1px;
-  padding:8px 6px 7px;margin:9px 0 12px;min-height:0;
-  background:#0c1b2c;border-radius:12px;
-}
-.sidebar .compactGaugeText{flex:none;align-items:center;gap:0}
-.sidebar .compactGaugeText strong{font-size:11px;letter-spacing:.07em}
-.sidebar .compactGaugeText span{display:none}
-.sidebar .compactGaugeDial{flex:none;width:100%;max-width:260px}
-.sidebar .compactGaugeDial svg{width:100%;height:auto;max-height:124px}
-.sidebar .compactGaugeReadouts{flex:none;width:100%;min-width:0;gap:3px;align-items:center}
-.sidebar .compactGaugeReadouts .gaugeSub{
-  flex-direction:row;gap:8px;justify-content:center;flex-wrap:wrap;
-  font-size:10px;
-}
-.sidebar .compactGaugeAlert{font-size:10px;text-align:center;min-height:0}
-</style>
-</head>
-<body><header><div><h1>Cooling System Simulator <span style="font-size:12px;background:#245178;padding:4px 7px;border-radius:7px">2D · V15</span></h1><small>Automotive Training Lab · Temperature, thermostat and coolant circulation</small></div><span class="topnote">Self-contained SVG simulator · no 3D library required</span></header>
+:root{font-family:Inter,'Segoe UI',system-ui,sans-serif;color:#eef5ff;background:#0c1421;color-scheme:dark}
+*{box-sizing:border-box}body{margin:0}header{max-width:1530px;margin:auto;display:flex;justify-content:space-between;align-items:center;gap:18px;padding:24px}header h1{font-size:clamp(26px,4vw,34px);line-height:1.2;margin:0 0 8px}header small{font-size:16px;color:#adbed2}.topnote{font-size:14px}a{color:#9cdafa}.topnote a{text-decoration:none}.layout{max-width:1530px;margin:auto;padding:0 24px;display:grid;grid-template-columns:minmax(0,1fr) 310px;gap:16px;align-items:start}.main{min-width:0;padding:0}.panel,.sidebar{background:#162338;border:1px solid #30435b;border-radius:14px;overflow:hidden}.panelhead{padding:14px 18px;display:flex;align-items:center;justify-content:space-between;gap:12px;border-bottom:1px solid #30435b}.panelhead h2{font-size:20px;margin:0}.tag{font-size:13px;color:#8ddcf8}.inspectionNav{padding:10px 18px;display:flex;gap:6px;flex-wrap:wrap;border-bottom:1px solid #30435b}button,select{font:inherit;background:#22344d;color:#eef5ff;border:1px solid #425773;border-radius:8px;padding:9px 12px;cursor:pointer}button:hover{background:#334e6b}button:focus-visible,input:focus-visible,select:focus-visible,[data-part]:focus-visible,a:focus-visible{outline:3px solid #f4c363;outline-offset:3px}.inspectionNav button{font-size:14px;padding:6px 10px}.inspectionNav button[aria-pressed=true]{background:#53c9ff;color:#071621;border-color:#53c9ff}select{width:100%;appearance:none;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16'%3E%3Cpath d='m4 6 4 4 4-4' fill='none' stroke='%23adbed2' stroke-width='2'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 12px center;padding-right:36px;font-size:14px}.diagramScroll{background:#101d2d}.diagram{display:block;width:100%;height:clamp(400px,44vw,600px);background:#101d2d}svg text{font-family:Inter,'Segoe UI',system-ui,sans-serif;user-select:none}.elementTitle{fill:#edf5ff;font-size:19px;font-weight:650}.sub{fill:#b8cbdc;font-size:13px}.minor{fill:#adbed2;font-size:12px}.pipe{fill:none;stroke:url(#rubber);stroke-width:29;stroke-linejoin:round;stroke-linecap:round}.flowpath{fill:none;stroke-width:12;stroke-linejoin:round;stroke-linecap:round}.flowpath.running{stroke-dasharray:22 13;animation:flow 1.1s linear infinite}@keyframes flow{to{stroke-dashoffset:-70}}[data-part]{cursor:pointer}.legend{display:flex;gap:9px 18px;flex-wrap:wrap;padding:12px 18px;border-top:1px solid #30435b;font-size:14px;color:#adbed2}.dot{width:10px;height:10px;display:inline-block;border-radius:50%;margin-right:5px}.inspectInfo{padding:15px 18px;border-top:1px solid #30435b;min-height:100px}.inspectInfo h3{margin:0 0 5px;font-size:17px}.inspectInfo p{margin:0;font-size:14px;color:#adbed2;line-height:1.6}.readings{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-top:14px}.metric{border:1px solid #30435b;border-radius:10px;padding:12px;background:#162338}.metric label,.metric small{display:block;font-size:13px;color:#adbed2}.metric strong{display:block;font-size:23px;font-variant-numeric:tabular-nums;margin:3px 0;color:#eef5ff}.sidebar{padding:18px}.sidebar h2{margin:4px 0 10px;font-size:18px}.control{margin:14px 0}.control label{display:flex;justify-content:space-between;gap:8px;font-size:14px;margin-bottom:6px}.value{font-weight:700;color:#8ddcf8;font-variant-numeric:tabular-nums}input[type=range]{width:100%;accent-color:#53c9ff;cursor:pointer}.buttons{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:10px 0}.buttons button{font-size:14px;padding:8px}.buttons button.active{border-color:#53c9ff;color:#92dfff;background:#203e54}.sep{border:0;border-top:1px solid #30435b;margin:18px 0}.guide{font-size:14px;color:#adbed2;line-height:1.55}.alarm{color:#ffb5a1;font-weight:700}.hidden,[hidden]{display:none!important}footer{max-width:1530px;margin:0 auto;padding:20px 24px;color:#adbed2;font-size:13px}.drivingToolbar{background:#162338;border:1px solid #30435b;border-radius:14px;padding:16px 18px;margin-bottom:16px}.driveTop{display:flex;justify-content:space-between;gap:20px;align-items:center}.driveTop h2{font-size:20px;margin:0 0 5px}.driveTop p{font-size:14px;color:#adbed2;margin:0}.driveSelect{min-width:245px;max-width:355px;flex:1}.driveSelect label{display:block;font-size:14px;margin-bottom:6px;color:#c8d8e6}.driveReadout{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap;font-size:14px;color:#adbed2;margin:12px 0}.driveReadout strong{color:#eef5ff}#drivePhase{color:#8ddcf8}#driveClock{margin-left:auto}.presetReadings{display:flex;flex-wrap:wrap;gap:8px}.presetReadings span{padding:5px 9px;border:1px solid #35516b;border-radius:6px;font-size:14px;color:#adbed2}.presetReadings strong{color:#eef5ff;font-variant-numeric:tabular-nums;margin-left:5px}.customDriving{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;margin-top:12px}.customControl label{display:flex;justify-content:space-between;font-size:14px;color:#adbed2;gap:6px}.customControl strong{color:#eef5ff}.compactGauge{padding:8px;margin:12px 0;background:#0c1b2c}.compactGaugeText{text-align:center;font-size:14px;margin-top:5px}.compactGaugeText span{display:none}.compactGaugeDial{max-width:285px;margin:auto}.compactGaugeDial svg{width:100%;display:block;height:auto}.compactGaugeReadouts{font-size:13px}.gaugeSub{display:flex;justify-content:center;flex-wrap:wrap;gap:6px 12px;color:#adbed2}.gaugeSub strong{color:#eef5ff}.compactGaugeAlert{font-size:13px;text-align:center;color:#ff9d8c;margin-top:5px}summary{cursor:pointer}.guideDetails{margin:10px 0;font-size:14px;color:#adbed2}
+@media(max-width:1100px){.layout{grid-template-columns:1fr}.sidebar{display:grid;grid-template-columns:1fr 1fr;gap:0 20px}.sidebar>h2,.sidebar>.sep,.sidebar>.guideDetails{grid-column:1/-1}.diagram{height:520px}}
+@media(max-width:700px){header{padding:16px;display:block}.topnote{display:block;margin-top:10px}.layout{padding:0 10px}.driveTop{display:block}.driveSelect{max-width:none;margin-top:14px}.customDriving{grid-template-columns:1fr}.diagram{height:360px}.readings{grid-template-columns:repeat(2,1fr)}.panelhead{flex-wrap:wrap;padding:12px}.panelhead h2{font-size:18px}.inspectionNav{padding:10px}.sidebar{display:block}.driveReadout #driveClock{margin-left:0}.elementTitle{font-size:18px}}
+</style></head>
+<body><header><div><h1>Cooling System Simulator</h1><small>Automotive Training Lab · Temperature, thermostat and coolant circulation</small></div><span class="topnote"><a href="../">Automotive Training Lab</a></span></header>
 <div class="layout"><div class="main">
 <section class="drivingToolbar" aria-label="Driving conditions and custom settings">
   <div class="driveTop"><div><h2>Driving conditions</h2><p>Choose a driving preset or set your own speed, engine RPM and load.</p></div>
@@ -56,9 +24,34 @@
 </section>
 
 
-<section class="panel"><div class="panelhead"><h2>Cooling-system flow diagram</h2><span class="tag" id="phase">Cold start · thermostat closed</span></div><div class="diagramScroll"><svg id="diagram" class="diagram" viewBox="0 0 1200 670" xmlns="http://www.w3.org/2000/svg" aria-label="Interactive cooling system diagram with pump, engine water jackets, thermostat, bypass, heater core and radiator">
-<defs><linearGradient id="blockMetal" x2="0.3" y2="1"><stop stop-color="#8a9ca9"/><stop offset=".48" stop-color="#5a7285"/><stop offset="1" stop-color="#293d4f"/></linearGradient><linearGradient id="radmetal" x2="1" y2="1"><stop stop-color="#738ca0"/><stop offset="1" stop-color="#2b455c"/></linearGradient><pattern id="grid" width="35" height="35" patternUnits="userSpaceOnUse"><path d="M35 0H0V35" fill="none" stroke="#24415b" stroke-width=".7" opacity=".32"/></pattern></defs>
-<rect width="1200" height="670" fill="#0a1b2b"/><rect width="1200" height="670" fill="url(#grid)"/>
+<section class="panel"><div class="panelhead"><h2 id="viewTitle">Cooling system cutaway</h2><span class="tag" id="phase">Cold start · thermostat closed</span></div><nav class="inspectionNav" aria-label="Inspection view">
+<button type="button" data-view="all" aria-pressed="true">Full system</button>
+<button type="button" data-view="engine" aria-pressed="false">Engine</button>
+<button type="button" data-view="thermostat" aria-pressed="false">Thermostat</button>
+<button type="button" data-view="pump" aria-pressed="false">Water pump</button>
+<button type="button" data-view="radiator" aria-pressed="false">Radiator &amp; fan</button>
+<button type="button" data-view="heater" aria-pressed="false">Heater core</button>
+</nav><div class="diagramScroll"><svg id="diagram" class="diagram" viewBox="0 0 1200 670" xmlns="http://www.w3.org/2000/svg" aria-label="Interactive cooling system diagram with pump, engine water jackets, thermostat, bypass, heater core and radiator">
+<defs>
+<linearGradient id="castMetal" x2=".7" y2="1"><stop stop-color="#c0cbd0"/><stop offset=".28" stop-color="#617784"/><stop offset=".55" stop-color="#a4b3b9"/><stop offset="1" stop-color="#354d5c"/></linearGradient>
+<linearGradient id="castSide"><stop stop-color="#435e6e"/><stop offset=".48" stop-color="#8197a2"/><stop offset="1" stop-color="#263e50"/></linearGradient>
+<linearGradient id="polished"><stop stop-color="#4a6372"/><stop offset=".3" stop-color="#dce4e5"/><stop offset=".5" stop-color="#8d9ea6"/><stop offset=".75" stop-color="#d3dadd"/><stop offset="1" stop-color="#455f6f"/></linearGradient>
+<linearGradient id="rubber"><stop stop-color="#070c12"/><stop offset=".3" stop-color="#2b3e4b"/><stop offset=".55" stop-color="#152531"/><stop offset="1" stop-color="#050b11"/></linearGradient>
+<linearGradient id="tank" x2="0" y2="1"><stop stop-color="#607480"/><stop offset=".2" stop-color="#273e4b"/><stop offset=".5" stop-color="#112635"/><stop offset="1" stop-color="#344c59"/></linearGradient>
+<linearGradient id="core" x2=".8" y2="1"><stop stop-color="#80959e"/><stop offset=".25" stop-color="#3a515d"/><stop offset=".7" stop-color="#6e858e"/><stop offset="1" stop-color="#263e4e"/></linearGradient>
+<linearGradient id="brass"><stop stop-color="#f7d99a"/><stop offset=".3" stop-color="#b08441"/><stop offset=".65" stop-color="#e7bf7a"/><stop offset="1" stop-color="#70502f"/></linearGradient>
+<linearGradient id="fanPlastic" x2=".7" y2="1"><stop stop-color="#657b88"/><stop offset=".35" stop-color="#263a49"/><stop offset="1" stop-color="#0c1d2a"/></linearGradient>
+<radialGradient id="pumpWell"><stop stop-color="#164764"/><stop offset=".8" stop-color="#0c2539"/><stop offset="1" stop-color="#071724"/></radialGradient>
+<radialGradient id="background"><stop stop-color="#1c3045"/><stop offset="1" stop-color="#101d2d"/></radialGradient>
+<pattern id="fins" width="8" height="8" patternUnits="userSpaceOnUse"><path d="m0 0 4 4-4 4m4-8 4 4-4 4" fill="none" stroke="#8497a0" stroke-width=".7"/></pattern>
+<pattern id="boreHatch" width="5" height="5" patternUnits="userSpaceOnUse"><path d="m0 5 5-5m-2 7 5-5" stroke="#526875" stroke-width=".4"/></pattern>
+<filter id="partShadow" x="-30%" y="-30%" width="170%" height="180%"><feDropShadow dx="3" dy="5" stdDeviation="4" flood-color="#01070e" flood-opacity=".7"/></filter>
+<clipPath id="viewClip"><rect id="viewClipRect" x="0" y="0" width="1200" height="670"/></clipPath>
+<g id="bolt"><path d="m-6-3 6-4 6 4v6L0 7-6 3Z" fill="url(#polished)" stroke="#2b3e4b"/><circle r="2" fill="#1c2e3d"/></g>
+<g id="clamp"><rect x="-14" y="-5" width="28" height="10" rx="2" fill="url(#polished)" stroke="#506472"/><path d="M-10-3v6m4-6v6m4-6v6m4-6v6m4-6v6" stroke="#334b59" stroke-width="1"/><rect x="5" y="-8" width="10" height="7" rx="2" fill="url(#polished)"/><path d="M7-5h6" stroke="#253c4b" stroke-width="1.4"/></g>
+</defs>
+<rect width="1200" height="670" fill="url(#background)"/>
+<g clip-path="url(#viewClip)">
 <!-- All connecting paths: behind components, with precisely identifiable endpoints -->
 <g id="pipes">
 <path class="pipe" d="M648 362 Q628 362 614 381 L591 405"/><!-- pump to block -->
@@ -80,36 +73,96 @@
 <path id="heaterHot" class="flowpath running" d="M330 260 L278 260 Q247 255 247 228 L247 146 L118 146"/>
 <path id="heaterCool" class="flowpath running" d="M116 226 L100 267 Q91 310 123 342 L213 434 Q247 468 292 562 L605 562 Q686 558 686 413"/>
 </g>
-<!-- radiator -->
-<g id="radiator"><rect x="916" y="202" width="135" height="286" rx="10" fill="#233d53" stroke="#91aabc" stroke-width="5"/><rect x="938" y="220" width="93" height="249" rx="4" fill="#21384d" stroke="#607e93" stroke-width="2"/>
-<g id="radTubes"></g><rect x="911" y="188" width="145" height="28" rx="8" fill="url(#radmetal)" stroke="#8497a7" stroke-width="3"/><rect x="911" y="475" width="145" height="28" rx="8" fill="url(#radmetal)" stroke="#8497a7" stroke-width="3"/>
-<circle cx="1002" cy="346" r="52" fill="#152e43" stroke="#66859d" stroke-width="7"/><g id="fanRotor"><g id="fanBlades"></g><circle r="14" fill="#7e9aa9" stroke="#c6d9e4" stroke-width="3"/></g><text x="987" y="534" class="elementTitle" text-anchor="middle">Radiator</text><text x="987" y="553" class="sub" text-anchor="middle">Airflow cools coolant</text></g>
-<!-- engine block -->
-<g id="engine">
-<path d="M322 304 L613 304 L613 455 L592 467 L576 499 L354 499 L340 461 L322 453Z" fill="url(#blockMetal)" stroke="#b1c3cf" stroke-width="5"/>
-<path d="M354 499 L576 499 L562 553 L371 553Z" fill="#263847" stroke="#859da9" stroke-width="4"/><path d="M365 514H570 M375 533H557" stroke="#53697a" stroke-width="4"/>
-<!-- machined head and head gasket -->
-<rect x="315" y="230" width="306" height="70" rx="8" fill="#6b8191" stroke="#c2d2da" stroke-width="5"/><rect x="308" y="214" width="322" height="19" rx="5" fill="#32495c" stroke="#a3b3be" stroke-width="3"/>
-<g id="jackets"></g><g id="pistons"></g>
-<path d="M331 296H605" stroke="#d3d8d8" stroke-width="4" stroke-dasharray="18 9"/>
-<text x="469" y="201" class="elementTitle" text-anchor="middle">Cylinder head</text><text x="468" y="578" class="elementTitle" text-anchor="middle">Inline-four engine block</text><text x="465" y="596" class="sub" text-anchor="middle">Water jackets around cylinder walls</text>
+<!-- Downflow radiator with cutaway fan shroud. -->
+<g id="radiator" data-part="radiator" tabindex="0" role="button" aria-label="Inspect radiator and fan">
+<path d="M925 210 1141 210 1157 224V487H925Z" fill="#162a38" stroke="#788e9c" stroke-width="3" filter="url(#partShadow)"/>
+<rect x="930" y="219" width="209" height="254" rx="3" fill="url(#core)" stroke="#adc0c8" stroke-width="2"/>
+<rect x="935" y="223" width="198" height="245" fill="url(#fins)"/>
+<g id="radTubes"></g>
+<rect x="916" y="191" width="235" height="31" rx="7" fill="url(#tank)" stroke="#91a5b1" stroke-width="2"/>
+<rect x="916" y="474" width="235" height="31" rx="7" fill="url(#tank)" stroke="#91a5b1" stroke-width="2"/>
+<path d="M916 217h235m-235 261h235" stroke="#bfd0d6" stroke-width="2" stroke-dasharray="2 8"/>
+<path d="M937 219v252m197-252v252" stroke="#1a2b37" stroke-width="5"/>
+<rect x="1074" y="178" width="30" height="14" rx="3" fill="url(#polished)"/>
+<path d="M1074 185h-6m36 0h6" stroke="#a1b3bc" stroke-width="4"/>
+<path d="M945 235H1129V462H945V433" fill="none" stroke="#182d3c" stroke-width="13" stroke-linejoin="round"/>
+<circle cx="1036" cy="346" r="86" fill="#0c2132" fill-opacity=".86" stroke="#5a717d" stroke-width="5"/>
+<circle cx="1036" cy="346" r="80" fill="none" stroke="#172b3b" stroke-width="5"/>
+<path d="M974 285 1022 332m28 28 47 47m-125 2 50-48m28-28 49-49" stroke="#243d4d" stroke-width="7"/>
+<g id="fanRotor"><g id="fanBlades" transform="scale(1.85)"></g><circle r="21" fill="url(#tank)" stroke="#91a3ad" stroke-width="2"/><circle r="8" fill="url(#polished)"/></g>
+<use href="#bolt" x="945" y="238"/><use href="#bolt" x="1129" y="238"/><use href="#bolt" x="945" y="457"/><use href="#bolt" x="1129" y="457"/>
+<text x="1036" y="541" class="elementTitle" text-anchor="middle">Radiator &amp; electric fan</text>
+<text x="1036" y="562" class="sub" text-anchor="middle">Tank, finned core and shroud</text>
 </g>
-<!-- heater core -->
-<g id="heater"><rect x="66" y="117" width="121" height="134" rx="8" fill="#1a354b" stroke="#a6bcc9" stroke-width="4"/><g id="heaterTubes"></g><text x="123" y="92" class="elementTitle" text-anchor="middle">Heater core</text><text x="124" y="271" class="sub" text-anchor="middle">Cabin heat</text></g>
-<!-- thermostat external visual, transparent cross section -->
-<g id="thermostat"><rect x="637" y="120" width="93" height="82" rx="23" fill="#a9bdce" fill-opacity=".12" stroke="#9fb3c4" stroke-width="5"/><rect x="655" y="126" width="6" height="70" fill="#afc1cd"/><path d="M658 130H719" stroke="#5e8098" stroke-width="4"/><g id="valveMove"><rect x="674" y="123" width="10" height="75" rx="4" fill="#cdb36a"/><rect x="663" y="133" width="29" height="12" rx="4" fill="#f6cf77" stroke="#fff0bc" stroke-width="2"/><path id="thermoSpring" d="M675 171 L684 176 L675 181 L684 186 L675 191 L684 196" stroke="#d6e3e9" stroke-width="3.5" fill="none"/></g><circle cx="705" cy="171" r="13" fill="#a98246" stroke="#f3cc78" stroke-width="2"/><text x="688" y="94" class="elementTitle" text-anchor="middle">Thermostat</text><text id="valveText" x="684" y="224" class="sub" text-anchor="middle">CLOSED</text></g>
+<!-- Sectioned cast-aluminium inline-four. -->
+<g id="engine" data-part="engine" tabindex="0" role="button" aria-label="Inspect engine water jackets">
+<path d="m326 309 18-20h255l22 21v147l-20 14-18 32H351l-12-36-13-13Z" fill="url(#castSide)" stroke="#344e60" stroke-width="3" filter="url(#partShadow)"/>
+<path d="M322 305H612V452l-24 14-15 34H354l-14-40-18-11Z" fill="url(#castMetal)" stroke="#abbcc4" stroke-width="2.5"/>
+<path d="M334 315H600V450l-23 11-9 25H361l-12-34-15-10Z" fill="#1a2d3b" stroke="#d0d9d8" stroke-width="1.2"/>
+<path d="M352 500H577l-8 18H363Z" fill="#1c2e3c" stroke="#8fa3b0" stroke-width="2"/>
+<path d="M359 516H569l-8 36H371Z" fill="url(#tank)" stroke="#889eaa" stroke-width="2"/>
+<path d="M374 532h179" stroke="#516c7b" stroke-width="3"/>
+<use href="#bolt" x="380" y="513"/><use href="#bolt" x="464" y="513"/><use href="#bolt" x="548" y="513"/>
+<path d="M317 233H620V298H317Z" fill="url(#castMetal)" stroke="#c7d1d4" stroke-width="2"/>
+<path d="M332 242H605V285H332Z" fill="#213847" stroke="#879fa9"/>
+<path d="M319 298H617" stroke="#152834" stroke-width="5"/><path d="M319 301H617" stroke="#c2c8bf" stroke-width="1"/>
+<path d="M310 214q0-14 20-17h281q18 5 18 17v18H310Z" fill="url(#tank)" stroke="#94a9b6" stroke-width="2"/>
+<path d="M333 209h268" stroke="#4a6474" stroke-width="4"/>
+<use href="#bolt" x="330" y="222"/><use href="#bolt" x="611" y="222"/>
+<g id="jackets"></g>
+<path d="M349 486H600" stroke="#758a93" stroke-width="8"/><path d="M349 483H600" stroke="#bdc8ce" stroke-width="2"/>
+<g id="rods"></g><g id="pistons"></g>
+<use href="#bolt" x="330" y="312"/><use href="#bolt" x="606" y="312"/><use href="#bolt" x="355" y="492"/><use href="#bolt" x="577" y="492"/>
+<path d="M312 249h15v24h-15m295-24h18v24h-18" fill="url(#polished)" stroke="#a3b7c3"/>
+<text x="468" y="177" class="elementTitle" text-anchor="middle">Cylinder head</text>
+<text x="468" y="624" class="elementTitle" text-anchor="middle">Engine water jackets</text>
+<text x="468" y="647" class="sub" text-anchor="middle">Section through cylinder liners and crankcase</text>
+</g>
+<g id="heater" data-part="heater" tabindex="0" role="button" aria-label="Inspect heater core">
+<path d="m72 119 118 0 8 12v119H72Z" fill="#183144" stroke="#a1b0b8" stroke-width="2" filter="url(#partShadow)"/>
+<rect x="79" y="126" width="102" height="118" rx="3" fill="url(#core)" stroke="#b3bfc3"/>
+<rect x="84" y="130" width="93" height="110" fill="url(#fins)"/><g id="heaterTubes"></g>
+<rect x="66" y="120" width="17" height="128" rx="5" fill="url(#tank)" stroke="#9cabb1"/>
+<rect x="179" y="120" width="17" height="128" rx="5" fill="url(#tank)" stroke="#9cabb1"/>
+<path d="M118 146H75v34h110v45H116" fill="none" stroke="#f28a52" stroke-width="5" opacity=".2"/>
+<path d="M81 124v120m98-120v120" stroke="#a6b5be" stroke-width="2" stroke-dasharray="2 6"/>
+<text x="126" y="92" class="elementTitle" text-anchor="middle">Heater core</text>
+<text x="126" y="275" class="sub" text-anchor="middle">Cabin heat exchanger</text>
+</g>
+<g id="thermostat" data-part="thermostat" tabindex="0" role="button" aria-label="Inspect thermostat cutaway">
+<path d="M644 120h67l17 18v37l-14 27h-71l-13-18v-43Z" fill="url(#castMetal)" stroke="#b4c5cc" stroke-width="2.5" filter="url(#partShadow)"/>
+<path d="M639 133h80v52h-80Z" fill="#163449" stroke="#627d8d" stroke-width="1.5"/>
+<path id="thermostatWater" d="M639 169h26v16h-26" fill="#39a9d9" opacity=".25"/>
+<path d="M674 128v12m0 25v22" stroke="#c5d1d8" stroke-width="6"/>
+<path d="M679 152h36" stroke="#b7c6ce" stroke-width="3"/>
+<path d="M714 137v39" stroke="#617c8d" stroke-width="2"/>
+<g id="valveMove"><rect x="671" y="137" width="6" height="31" rx="2" fill="url(#brass)" stroke="#f4d896"/>
+<rect x="682" y="143" width="20" height="18" rx="6" fill="url(#brass)" stroke="#c7a166"/>
+<path id="thermoSpring" d="M678 140l5-5 5 5 5-5 5 5 5-5 5 5" fill="none" stroke="#d9e1e4" stroke-width="1.5"/>
+</g>
+<use href="#bolt" x="641" y="125"/><use href="#bolt" x="718" y="195"/>
+<text x="688" y="94" class="elementTitle" text-anchor="middle">Thermostat</text>
+<text id="valveText" x="684" y="225" class="sub" text-anchor="middle">CLOSED</text>
+</g>
 <!-- Water pump mounted at the upper block/front timing-cover area just below the cylinder head.
      The inlet takes the lower radiator hose and heater/bypass return; the outlet feeds the engine jacket. -->
-<g id="pump">
-  <path d="M625 322 L663 312 L724 313 L750 335 L746 390 L721 413 L658 414 L628 395Z" fill="#344e63" stroke="#a8bcc9" stroke-width="5"/>
-  <path d="M627 343 L607 343 L595 358 L608 383 L628 384" fill="#617d8b" stroke="#a9bdc6" stroke-width="3"/>
-  <circle cx="690" cy="363" r="47" fill="#243e54" stroke="#a2b9c6" stroke-width="5"/>
-  <circle cx="690" cy="363" r="37" fill="#2c5a74" stroke="#6fb5d0" stroke-width="3"/>
-  <g id="impeller"><g id="impellerBlades"></g><circle r="10" fill="#a0b7c2" stroke="#e2e9ed" stroke-width="3"/></g>
-  <circle cx="647" cy="332" r="4" fill="#d5e5ee"/><circle cx="729" cy="335" r="4" fill="#d5e5ee"/>
-  <circle cx="647" cy="394" r="4" fill="#d5e5ee"/><circle cx="728" cy="396" r="4" fill="#d5e5ee"/>
-  <text x="692" y="449" class="elementTitle" text-anchor="middle">Water pump</text>
-  <text x="692" y="468" class="sub" text-anchor="middle">Impeller / front cover</text>
+<g id="pump" data-part="pump" tabindex="0" role="button" aria-label="Inspect water pump">
+<path d="M625 325l29-14h65l31 24-2 53-27 25h-62l-31-18Z" fill="url(#castMetal)" stroke="#a9bec9" stroke-width="2.5" filter="url(#partShadow)"/>
+<path d="M628 342h-20l-12 16 12 25h20" fill="url(#polished)" stroke="#a9bdc6" stroke-width="2"/>
+<circle cx="690" cy="363" r="46" fill="url(#castSide)" stroke="#c3d1d6" stroke-width="3"/>
+<path d="M671 326q48-8 54 27 10 41-28 44-40 5-43-27-1-17 17-27" fill="url(#pumpWell)" stroke="#7a9cab" stroke-width="2"/>
+<g id="impeller"><g id="impellerBlades"></g><circle r="11" fill="url(#polished)" stroke="#e2e9ed" stroke-width="1.5"/></g>
+<use href="#bolt" x="647" y="331"/><use href="#bolt" x="729" y="335"/><use href="#bolt" x="647" y="394"/><use href="#bolt" x="728" y="396"/>
+<text x="692" y="449" class="elementTitle" text-anchor="middle">Water pump</text>
+<text x="692" y="470" class="sub" text-anchor="middle">Volute housing &amp; impeller</text>
+</g>
+<g aria-hidden="true">
+<use href="#clamp" x="742" y="152" transform="rotate(90 742 152)"/>
+<use href="#clamp" x="927" y="205" transform="rotate(-52 927 205)"/>
+<use href="#clamp" x="934" y="490" transform="rotate(80 934 490)"/>
+<use href="#clamp" x="744" y="398" transform="rotate(-22 744 398)"/>
+<use href="#clamp" x="205" y="146" transform="rotate(90 205 146)"/>
+<use href="#clamp" x="104" y="257" transform="rotate(15 104 257)"/>
 </g>
 <!-- Labels for paths -->
 <text x="820" y="129" class="sub">HOT OUTLET → RADIATOR</text><text x="811" y="567" class="sub">← COOL RETURN</text><text x="755" y="329" class="sub">Bypass</text><text x="103" y="363" class="sub">Heater return</text>
@@ -117,8 +170,9 @@
 <g id="particles" pointer-events="none"></g>
 <!-- corner bar -->
 <rect x="30" y="610" width="296" height="38" rx="9" fill="#132e47" stroke="#2c6a89"/><text id="flowStatus" x="47" y="634" style="fill:#dbf4ff;font-size:15px;font-weight:700">Bypass open · radiator restricted</text>
-</svg></div>
-<div class="legend"><span><i class="dot" style="background:#2385f8"></i> Cooler coolant</span><span><i class="dot" style="background:#45d9dd"></i> Warming</span><span><i class="dot" style="background:#f5af43"></i> Warm</span><span><i class="dot" style="background:#ff5e43"></i> Hot coolant</span><span>Dashed flow moves toward the next component</span></div></section>
+</g></svg></div>
+<div class="legend"><span><i class="dot" style="background:#2385f8"></i> Cooler coolant</span><span><i class="dot" style="background:#45d9dd"></i> Warming</span><span><i class="dot" style="background:#f5af43"></i> Warm</span><span><i class="dot" style="background:#ff5e43"></i> Hot coolant</span><span>Flow markers show coolant direction</span></div>
+<div class="inspectInfo"><h3 id="inspectTitle">Inspect the circuit</h3><p id="inspectText">Choose a component to enlarge its cutaway and follow the coolant through it.</p></div></section>
 <div id="coolantWarning" class="alarm hidden" role="status" style="margin-top:10px;padding:12px 16px;border:1px solid #ff7063;border-radius:9px;background:#401a24"></div><div class="readings"><div class="metric"><label>Engine coolant</label><strong id="engineValue">20°C</strong><small id="engineState">Cold</small></div><div class="metric"><label>Upper radiator hose</label><strong id="upperValue">20°C</strong><small>Engine outlet</small></div><div class="metric"><label>Lower radiator hose</label><strong id="lowerValue">20°C</strong><small>Radiator outlet</small></div><div class="metric"><label>Thermostat opening</label><strong id="openingValue">0%</strong><small id="valveState">Valve closed</small></div></div>
 
 </div>
@@ -152,7 +206,7 @@
   </svg></div>
   <div class="compactGaugeReadouts"><div class="gaugeSub"><span><i class="dot" style="background:#f47b53"></i>Radiator inlet <strong id="gaugeUpper">20°C</strong></span><span><i class="dot" style="background:#45baff"></i>Radiator outlet <strong id="gaugeLower">20°C</strong></span></div><div id="gaugeAlert" class="compactGaugeAlert" role="status"></div></div>
 </section>
-<div class="buttons"><button id="manual">Manual temperature demo</button><button id="auto" class="active primary">Automatic regulation</button></div><p class="guide">Automatic regulation is the normal driving lesson: temperature rises from cold, the thermostat starts opening near 82°C (80–84°C nominal) and is fully open by 95°C, while a healthy engine remains in the 82–104°C operating range. Select a fault to see how warm-up and overheating change. Manual temperature demo is an override for inspecting thermostat movement; use Automatic regulation to test faults.</p>
+<div class="buttons"><button id="manual">Manual temperature demo</button><button id="auto" class="active primary">Automatic regulation</button></div><details class="guideDetails"><summary>Temperature control guide</summary><p class="guide">Automatic regulation is the normal driving lesson: temperature rises from cold, the thermostat starts opening near 82°C (80–84°C nominal) and is fully open by 95°C, while a healthy engine remains in the 82–104°C operating range. Select a fault to see how warm-up and overheating change. Manual temperature demo is an override for inspecting thermostat movement; use Automatic regulation to test faults.</p></details>
 <hr class="sep"><h2>Operating controls</h2><div class="control"><label>Outside temperature <span class="value" id="ambientValue">20°C</span></label><input id="ambient" type="range" min="-25" max="45" step="5" value="20"/></div><div class="control"><label>Radiator fan</label><select id="fanSelect"><option value="auto">Automatic</option><option value="on">Force ON</option><option value="off">Force OFF</option></select></div><div class="control"><label>Cabin heater</label><select id="heaterSelect"><option value="off">Off</option><option value="low">Low</option><option value="high">High</option></select></div>
 <hr class="sep"><h2>Diagnostic fault</h2><div class="control"><select id="fault"><option value="none">Normal operation</option><option value="closed">Thermostat stuck closed</option><option value="open">Thermostat stuck open</option><option value="pump">Water pump failure</option><option value="fan">Cooling fan inoperative</option><option value="radiator">Restricted radiator</option><option value="low">Low coolant / air pockets</option></select></div><p id="faultText" class="guide">No fault selected.</p>
 <hr class="sep"><h2>Simulation</h2><div class="buttons"><button id="playPause">Pause</button><button id="reset">Reset cold start</button></div></aside></div><footer>Automotive Training Lab · 2D educational simulation. Engine overheat, fan and pressure responses are conceptual; always use vehicle-specific procedures for real diagnostics.</footer>
@@ -261,15 +315,60 @@ function autoStep(dt){
   state.temp=clamp(state.temp+dT,ambient,135);
 }
 
-// Build explanatory engine section with water jackets tightly surrounding four cylinder liners.
-const jackets=$('jackets'),pistons=$('pistons');for(let i=0;i<4;i++){const x=354+i*70;const j=document.createElementNS(SVGNS,'rect');j.setAttribute('x',x-14);j.setAttribute('y',306);j.setAttribute('width',62);j.setAttribute('height',158);j.setAttribute('rx',20);j.setAttribute('fill','#4fbdda');j.setAttribute('fill-opacity','.18');j.setAttribute('stroke','#73d5f5');j.setAttribute('stroke-width','3');jackets.appendChild(j);const c=document.createElementNS(SVGNS,'rect');c.setAttribute('x',x);c.setAttribute('y',315);c.setAttribute('width',34);c.setAttribute('height',132);c.setAttribute('rx',13);c.setAttribute('fill','#142c3e');c.setAttribute('stroke','#d5dde2');c.setAttribute('stroke-width','5');jackets.appendChild(c);const piston=document.createElementNS(SVGNS,'rect');piston.setAttribute('x',x+3);piston.setAttribute('y',375);piston.setAttribute('width',28);piston.setAttribute('height',23);piston.setAttribute('rx',3);piston.setAttribute('fill','#b8cad2');piston.setAttribute('stroke','#eef6f7');piston.setAttribute('stroke-width','2');piston.dataset.index=i;pistons.appendChild(piston);for(let k=0;k<3;k++){const gap=document.createElementNS(SVGNS,'rect');gap.setAttribute('x',x-9+(k%2)*44);gap.setAttribute('y',245+k*13);gap.setAttribute('width',10);gap.setAttribute('height',8);gap.setAttribute('rx',3);gap.setAttribute('fill','#5bd8ef');gap.setAttribute('fill-opacity','.65');jackets.appendChild(gap)}}
-const radTubes=$('radTubes');for(let i=0;i<10;i++){const l=document.createElementNS(SVGNS,'line');l.setAttribute('x1',943+i*9);l.setAttribute('x2',943+i*9);l.setAttribute('y1',220);l.setAttribute('y2',466);l.setAttribute('stroke','#5b8fa5');l.setAttribute('stroke-width','3');radTubes.appendChild(l)}const heaterTubes=$('heaterTubes');for(let i=0;i<8;i++){const l=document.createElementNS(SVGNS,'line');l.setAttribute('x1',82+i*12);l.setAttribute('x2',82+i*12);l.setAttribute('y1',126);l.setAttribute('y2',240);l.setAttribute('stroke','#87b4c8');l.setAttribute('stroke-width','5');heaterTubes.appendChild(l)}
-const impeller=$('impellerBlades'),fanBlades=$('fanBlades');for(let i=0;i<6;i++){const blade=document.createElementNS(SVGNS,'path');blade.setAttribute('d','M0 -10 Q20 -22 33 -3 Q16 7 5 7Z');blade.setAttribute('fill','#b0d0dd');blade.setAttribute('transform','rotate('+(i*60)+')');impeller.appendChild(blade)}for(let i=0;i<7;i++){const blade=document.createElementNS(SVGNS,'path');blade.setAttribute('d','M4 -11 Q19 -43 37 -28 Q40 -12 14 6Z');blade.setAttribute('fill','#7f9fb3');blade.setAttribute('stroke','#c1d1db');blade.setAttribute('stroke-width','1.5');blade.setAttribute('transform','rotate('+(i*360/7)+')');fanBlades.appendChild(blade)}$('fanRotor').setAttribute('transform','translate(1002 346)');
+// Four representative cylinder sections share the head coolant gallery.
+const jackets = $('jackets'), pistons = $('pistons');
+function svgPart(parent, tag, attributes){
+  const element = document.createElementNS(SVGNS,tag);
+  for(const [name,value] of Object.entries(attributes)) element.setAttribute(name,value);
+  parent.appendChild(element);
+  return element;
+}
+for(let i=0;i<4;i++){
+  const x = 354+i*70;
+  svgPart(jackets,'path',{
+    d:`M${x-13} 309h60v153h-60Z M${x-2} 316v132h38V316Z`,
+    fill:'#239fd2','fill-opacity':'.28','fill-rule':'evenodd','data-coolant':'true'
+  });
+  svgPart(jackets,'rect',{x:x-2,y:314,width:38,height:136,rx:3,fill:'#0f202d',stroke:'url(#polished)','stroke-width':4});
+  svgPart(jackets,'rect',{x:x+1,y:317,width:32,height:130,fill:'url(#boreHatch)'});
+  svgPart(jackets,'path',{d:`M${x-8} 242v42h52v-42Z`,fill:'#239fd2','fill-opacity':'.25','data-coolant':'true'});
+  for(const offset of [4,25]){
+    svgPart(jackets,'path',{d:`M${x+offset} 246v22l-4 10h9l-4-10`,fill:'url(#polished)',stroke:'#d3dedf','stroke-width':1.2});
+  }
+  const piston = svgPart(pistons,'g',{'data-index':i});
+  svgPart(piston,'path',{d:'M-14-16H14V7L9 13H-9l-5-6Z',fill:'url(#polished)',stroke:'#cfdbde','stroke-width':1});
+  svgPart(piston,'path',{d:'M-14-11H14M-14-7H14M-14-3H14',stroke:'#233c4c','stroke-width':1.4});
+  svgPart(piston,'circle',{r:4,fill:'#283f4e',stroke:'#a7b9c3'});
+  svgPart($('rods'),'path',{id:'rod'+i,fill:'none',stroke:'#b6c6cc','stroke-width':8,'stroke-linecap':'round'});
+  svgPart($('rods'),'circle',{id:'crankPin'+i,r:7,fill:'url(#polished)',stroke:'#233c4c','stroke-width':2});
+}
+const radTubes = $('radTubes');
+for(let i=0;i<20;i++) svgPart(radTubes,'line',{x1:939+i*10,x2:939+i*10,y1:223,y2:469,stroke:'#5b8fa5','stroke-width':2.5,'stroke-opacity':'.7'});
+const heaterTubes = $('heaterTubes');
+for(let i=0;i<8;i++) svgPart(heaterTubes,'line',{x1:86+i*12,x2:86+i*12,y1:130,y2:240,stroke:'#87b4c8','stroke-width':3,'stroke-opacity':'.75'});
+const impeller=$('impellerBlades'), fanBlades=$('fanBlades');
+for(let i=0;i<6;i++){
+  svgPart(impeller,'path',{d:'M0-10Q20-22 33-3Q16 7 5 7Z',fill:'url(#polished)',stroke:'#d9e5e6','stroke-width':.6,transform:'rotate('+i*60+')'});
+}
+for(let i=0;i<7;i++){
+  svgPart(fanBlades,'path',{d:'M4-11Q19-43 37-28Q40-12 14 6Z',fill:'url(#fanPlastic)',stroke:'#92a6b1','stroke-width':.7,transform:'rotate('+i*360/7+')'});
+}
+$('fanRotor').setAttribute('transform','translate(1036 346)');
 const pGroup=$('particles');const particles=[];for(const key of paths){for(let i=0;i<8;i++){const e=document.createElementNS(SVGNS,'circle');e.setAttribute('r',i%3===0?'4.5':'3.3');e.setAttribute('opacity','.85');pGroup.appendChild(e);particles.push({key,offset:i/8,el:e})}}
-function updateUI(){const o=opening();calculateTemps();let mode=o<.03?'COLD / BYPASS':o>.97?'THERMOSTAT OPEN':'THERMOSTAT OPENING';if($('fault').value==='closed')mode='FAULT · THERMOSTAT CLOSED';if($('fault').value==='open')mode='FAULT · THERMOSTAT OPEN';$('phase').textContent=mode;$('valveText').textContent=o<.03?'CLOSED':o>.97?'FULL OPEN':Math.round(o*100)+'% OPEN';$('valveMove').setAttribute('transform','translate('+(o*13)+',0)');$('thermoSpring').setAttribute('d','M675 171 L'+(684-o*4)+' 176 L675 181 L'+(684-o*4)+' 186 L675 191 L'+(684-o*4)+' 196');updateGauge();$('engineValue').textContent=Math.round(state.temp)+'°C';$('upperValue').textContent=Math.round(state.radIn)+'°C';$('lowerValue').textContent=Math.round(state.radOut)+'°C';$('openingValue').textContent=Math.round(o*100)+'%';$('engineState').textContent=state.temp<82?'Warming up':state.temp>=116?'ENGINE DAMAGE RISK':state.temp>=110?'OVERHEATING WARNING':state.temp<=104?'Normal operating temperature':'High temperature · fan HIGH';$('engineState').className=state.temp>=110?'alarm':'';const alarm=$('coolantWarning');alarm.classList.toggle('hidden',state.temp<110);alarm.textContent=state.temp>=116?'ENGINE DAMAGE RISK — 116°C or higher':state.temp>=110?'OVERHEATING WARNING — Coolant temperature 110°C or higher':'';$('valveState').textContent=o===0?'Valve closed':o===1?'Valve fully open':'Valve moving';$('tempLabel').textContent=Math.round(state.temp)+'°C';if(!state.manual)$('tempSlider').value=Math.round(state.temp);$('rpmValue').textContent=v('rpm').toLocaleString()+' RPM';$('speedValue').textContent=v('speed')+' km/h';$('loadValue').textContent=v('load')+'%';$('ambientValue').textContent=v('ambient')+'°C';const fanLevel=fanStage(),fanActive=fanLevel>0,fanMode=$('fanSelect').value,speed=v('speed');const airflow=speed<25?'LOW':speed<60?'MODERATE':'HIGH';const fanReason=$('fault').value==='fan'?'FAULT — fan inoperative':fanMode==='on'?'Forced HIGH':fanMode==='off'?'Forced OFF':fanLevel===2?'High demand · 105°C on / 103°C downshift':fanLevel===1?'Low demand · 96°C on / 92°C off':'Waiting for coolant temperature';$('faultText').textContent=faultNotes[$('fault').value];$('flowStatus').textContent=o<.03?'BYPASS FLOW · RADIATOR RESTRICTED':o>.97?'RADIATOR OPEN · BYPASS RESTRICTED':'RADIATOR '+Math.round(o*100)+'% · BYPASS '+Math.round((1-o)*100)+'%';
+function updateUI(){const o=opening();calculateTemps();$('thermostatWater').setAttribute('fill',coolantColor(state.temp));let mode=o<.03?'COLD / BYPASS':o>.97?'THERMOSTAT OPEN':'THERMOSTAT OPENING';if($('fault').value==='closed')mode='FAULT · THERMOSTAT CLOSED';if($('fault').value==='open')mode='FAULT · THERMOSTAT OPEN';$('phase').textContent=mode;$('valveText').textContent=o<.03?'CLOSED':o>.97?'FULL OPEN':Math.round(o*100)+'% OPEN';$('valveMove').setAttribute('transform','translate('+(o*13)+',0)');$('thermoSpring').setAttribute('d','M678 140l'+(5-o*2)+' -5 '+(5-o*2)+' 5 '+(5-o*2)+' -5 '+(5-o*2)+' 5 '+(5-o*2)+' -5 '+(5-o*2)+' 5');updateGauge();$('engineValue').textContent=Math.round(state.temp)+'°C';$('upperValue').textContent=Math.round(state.radIn)+'°C';$('lowerValue').textContent=Math.round(state.radOut)+'°C';$('openingValue').textContent=Math.round(o*100)+'%';$('engineState').textContent=state.temp<82?'Warming up':state.temp>=116?'ENGINE DAMAGE RISK':state.temp>=110?'OVERHEATING WARNING':state.temp<=104?'Normal operating temperature':'High temperature · fan HIGH';$('engineState').className=state.temp>=110?'alarm':'';const alarm=$('coolantWarning');alarm.classList.toggle('hidden',state.temp<110);alarm.textContent=state.temp>=116?'ENGINE DAMAGE RISK — 116°C or higher':state.temp>=110?'OVERHEATING WARNING — Coolant temperature 110°C or higher':'';$('valveState').textContent=o===0?'Valve closed':o===1?'Valve fully open':'Valve moving';$('tempLabel').textContent=Math.round(state.temp)+'°C';if(!state.manual)$('tempSlider').value=Math.round(state.temp);$('rpmValue').textContent=v('rpm').toLocaleString()+' RPM';$('speedValue').textContent=v('speed')+' km/h';$('loadValue').textContent=v('load')+'%';$('ambientValue').textContent=v('ambient')+'°C';const fanLevel=fanStage(),fanActive=fanLevel>0,fanMode=$('fanSelect').value,speed=v('speed');const airflow=speed<25?'LOW':speed<60?'MODERATE':'HIGH';const fanReason=$('fault').value==='fan'?'FAULT — fan inoperative':fanMode==='on'?'Forced HIGH':fanMode==='off'?'Forced OFF':fanLevel===2?'High demand · 105°C on / 103°C downshift':fanLevel===1?'Low demand · 96°C on / 92°C off':'Waiting for coolant temperature';$('faultText').textContent=faultNotes[$('fault').value];$('flowStatus').textContent=o<.03?'BYPASS FLOW · RADIATOR RESTRICTED':o>.97?'RADIATOR OPEN · BYPASS RESTRICTED':'RADIATOR '+Math.round(o*100)+'% · BYPASS '+Math.round((1-o)*100)+'%';
 for(const [id,info] of Object.entries(partInfo)){const el=$(id),rate=info.rate();el.setAttribute('stroke',coolantColor(info.temp()));el.setAttribute('opacity',clamp(rate*.85+.08,.07,1));el.style.animationDuration=(1.7-Math.min(1,rate)*1.25)+'s';el.style.animationPlayState=state.running?'running':'paused';el.style.strokeDashoffset=String(-state.particleTime*rate*80)}
 for(const p of particles){const {el,key,offset}=p,path=$(key),info=partInfo[key],rate=info.rate();if(rate<.07){el.setAttribute('display','none');continue}el.removeAttribute('display');let length=path.getTotalLength();const pos=path.getPointAtLength(((offset+state.particleTime*.28*rate)%1)*length);el.setAttribute('cx',pos.x);el.setAttribute('cy',pos.y);el.setAttribute('fill',coolantColor(info.temp()));el.setAttribute('opacity',clamp(rate*1.25,.2,1))}
-const heaterT=heaterOn()?state.temp-12:state.temp-4;radTubes.setAttribute('stroke',coolantColor(state.radOut));for(const n of radTubes.children){n.setAttribute('stroke',coolantColor(lerp(state.radIn,state.radOut,(+n.getAttribute('x1')-943)/90)))}for(const n of heaterTubes.children)n.setAttribute('stroke',coolantColor(lerp(state.temp,heaterT,(+n.getAttribute('x1')-82)/90)));jackets.setAttribute('opacity',1);$('impeller').setAttribute('transform','translate(690 363) rotate('+(state.particleTime*300*pumpFraction())+')');$('fanRotor').setAttribute('transform','translate(1002 346) rotate('+state.fanAngle+')');for(const piston of pistons.children){if(piston.hasAttribute('data-index')){const k=+piston.dataset.index;piston.setAttribute('y',375+21*Math.sin(state.particleTime*5+k*Math.PI))}}
+const heaterT=heaterOn()?state.temp-12:state.temp-4;radTubes.setAttribute('stroke',coolantColor(state.radOut));for(const n of radTubes.children){n.setAttribute('stroke',coolantColor(lerp(state.radIn,state.radOut,(+n.getAttribute('x1')-939)/190)))}for(const n of heaterTubes.children)n.setAttribute('stroke',coolantColor(lerp(state.temp,heaterT,(+n.getAttribute('x1')-82)/90)));jackets.setAttribute('opacity',1);$('impeller').setAttribute('transform','translate(690 363) rotate('+(state.particleTime*300*pumpFraction())+')');$('fanRotor').setAttribute('transform','translate(1036 346) rotate('+state.fanAngle+')');for(const piston of pistons.children){
+  const k=+piston.dataset.index, x=371+k*70;
+  const crankAngle=state.particleTime*5+([0,Math.PI,Math.PI,0][k]);
+  const pinX=x+17*Math.sin(crankAngle), pinY=486-17*Math.cos(crankAngle);
+  const wristY=pinY-Math.sqrt(85*85-(pinX-x)*(pinX-x));
+  piston.setAttribute('transform','translate('+x+' '+wristY+')');
+  $('rod'+k).setAttribute('d','M'+x+' '+wristY+'L'+pinX+' '+pinY);
+  $('crankPin'+k).setAttribute('cx',pinX);
+  $('crankPin'+k).setAttribute('cy',pinY);
+}
+for(const jacket of jackets.querySelectorAll('[data-coolant]')) jacket.setAttribute('fill',coolantColor(state.temp));
 }
 let last=performance.now();function frame(now){const realDt=Math.min(.1,(now-last)/1000);last=now;if(state.running){const dt=realDt;if(!state.manual)autoStep(dt*20);state.elapsed+=dt*20;state.particleTime+=dt;state.driveElapsed+=dt*20;updateDrivingScenario();const target=fanStage()===2?1:fanStage()===1?.48:0;state.fanSpin+=(target-state.fanSpin)*Math.min(1,dt*(target?2.2:1.6));state.fanAngle=(state.fanAngle+state.fanSpin*550*dt)%360;}updateUI();requestAnimationFrame(frame)}
 // Build realistic illuminated dial tick marks once, then update the needle every frame.
@@ -319,4 +418,33 @@ function updateGauge(){
 
 function setManual(t){state.manual=true;state.temp=+t;$('tempSlider').value=t;$('manual').classList.add('active','primary');$('auto').classList.remove('active','primary')}
 $('tempSlider').addEventListener('input',e=>setManual(e.target.value));$('manual').onclick=()=>setManual($('tempSlider').value);$('auto').onclick=()=>{state.manual=false;$('manual').classList.remove('active','primary');$('auto').classList.add('active','primary')};$('fault').onchange=()=>{$('auto').click()};$('playPause').onclick=()=>{state.running=!state.running;$('playPause').textContent=state.running?'Pause':'Resume'};$('reset').onclick=()=>{state.temp=20;state.elapsed=0;state.radIn=20;state.radOut=20;state.fanStage=0;state.fanSpin=0;state.fanAngle=0;setDrivingScenario($('driveScenario').value);$('fault').value='none';state.running=true;$('playPause').textContent='Pause';$('auto').click()};setDrivingScenario('highway');calculateTemps();updateUI();requestAnimationFrame(frame);
+
+const inspectionViews = {
+  all:{box:'0 0 1200 670',title:'Cooling system cutaway',text:'Choose a component to enlarge its cutaway and follow the coolant through it.'},
+  engine:{box:'300 190 335 370',title:'Engine water jackets',text:'Coolant surrounds the cylinder liners and flows through the cylinder head. These passages collect heat from the metal and carry it toward the thermostat and heater circuit.'},
+  thermostat:{box:'617 111 137 112',title:'Thermostat cutaway',text:'The wax element expands as the coolant warms and lifts the poppet from its seat. Radiator flow increases while bypass flow is reduced. Use Manual temperature demo to inspect the opening motion.'},
+  pump:{box:'593 300 180 185',title:'Water pump cutaway',text:'The rotating impeller draws coolant into its centre and accelerates it toward the outside of the volute. The pump feeds the engine water jackets. The lower hose, bypass and heater return join the inlet side.'},
+  radiator:{box:'900 166 265 410',title:'Radiator and electric fan',text:'Hot coolant enters the upper tank and passes through the core tubes to the lower tank. Heat passes through the fins to the air. The electric fan draws air through the core when temperature control requests it.'},
+  heater:{box:'52 111 158 150',title:'Heater core cutaway',text:'Hot coolant circulates through the heater core and returns toward the pump inlet. Cabin airflow removes heat from the finned tubes when the heater is selected.'}
+};
+function inspectComponent(name){
+  const view=inspectionViews[name];
+  $('diagram').setAttribute('viewBox',view.box);
+  const bounds=view.box.split(' ');
+  ['x','y','width','height'].forEach((key,i)=>$('viewClipRect').setAttribute(key,bounds[i]));
+  $('viewTitle').textContent=view.title;
+  $('inspectTitle').textContent=name==='all'?'Inspect the circuit':view.title;
+  $('inspectText').textContent=view.text;
+  document.querySelectorAll('[data-view]').forEach(button=>button.setAttribute('aria-pressed',String(button.dataset.view===name)));
+}
+document.querySelectorAll('[data-view]').forEach(button=>button.onclick=()=>inspectComponent(button.dataset.view));
+document.querySelectorAll('[data-part]').forEach(part=>{
+  part.onclick=()=>inspectComponent(part.dataset.part);
+  part.onkeydown=event=>{
+    if(event.key==='Enter'||event.key===' '){
+      event.preventDefault();
+      inspectComponent(part.dataset.part);
+    }
+  };
+});
 </script></body></html>
