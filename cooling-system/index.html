@@ -361,8 +361,10 @@ for(const p of particles){const {el,key,offset}=p,path=$(key),info=partInfo[key]
 const heaterT=heaterOn()?state.temp-12:state.temp-4;radTubes.setAttribute('stroke',coolantColor(state.radOut));for(const n of radTubes.children){n.setAttribute('stroke',coolantColor(lerp(state.radIn,state.radOut,(+n.getAttribute('x1')-939)/190)))}for(const n of heaterTubes.children)n.setAttribute('stroke',coolantColor(lerp(state.temp,heaterT,(+n.getAttribute('x1')-82)/90)));jackets.setAttribute('opacity',1);$('impeller').setAttribute('transform','translate(690 363) rotate('+(state.particleTime*300*pumpFraction())+')');$('fanRotor').setAttribute('transform','translate(1036 346) rotate('+state.fanAngle+')');for(const piston of pistons.children){
   const k=+piston.dataset.index, x=371+k*70;
   const crankAngle=state.particleTime*5+([0,Math.PI,Math.PI,0][k]);
-  const pinX=x+17*Math.sin(crankAngle), pinY=486-17*Math.cos(crankAngle);
-  const wristY=pinY-Math.sqrt(85*85-(pinX-x)*(pinX-x));
+  // Show the full bore stroke with a vertically guided rod in this cooling cutaway.
+  const strokeFraction=(1-Math.cos(crankAngle))*.5;
+  const wristY=336+95*strokeFraction;
+  const pinX=x, pinY=wristY+64;
   piston.setAttribute('transform','translate('+x+' '+wristY+')');
   $('rod'+k).setAttribute('d','M'+x+' '+wristY+'L'+pinX+' '+pinY);
   $('crankPin'+k).setAttribute('cx',pinX);
