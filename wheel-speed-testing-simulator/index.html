@@ -5,42 +5,98 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Wheel Speed Testing Simulator</title>
 <style>
+:root{color-scheme:dark;--bg:#0b121c;--panel:#151f2c;--panel-hi:#1a2838;--line:#33465b;--ink:#edf4fb;--muted:#adbed1;--accent:#65ded3;--amber:#f6cd7a;--red:#ff9d96;--mono:ui-monospace,SFMono-Regular,Consolas,monospace}
 *{box-sizing:border-box}
-:root{color-scheme:dark;--bg:#0d151d;--panel:#16232e;--edge:#344856;--ink:#eef5f8;--muted:#b4c7d2;--cyan:#61e6ca;--red:#ff9b9b}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px system-ui,sans-serif}
-main{max-width:1080px;margin:auto;padding:24px}
-h1{font-size:clamp(25px,4vw,38px);margin:0 0 16px} h2{font-size:18px;margin:0 0 10px}
-p{line-height:1.45;margin:8px 0;color:var(--muted)}
+body{margin:0;background:radial-gradient(ellipse at 32% 0%,#182b40 0,transparent 64%),var(--bg);color:var(--ink);font:15px/1.45 system-ui,sans-serif}
+main{max-width:1360px;margin:auto;padding:28px 30px 36px}
+header{display:flex;align-items:end;justify-content:space-between;gap:16px;margin-bottom:18px}
+h1{font-size:clamp(25px,4vw,38px);letter-spacing:-.035em;line-height:1.12;margin:0}
+h2{font-size:17px;letter-spacing:.005em;margin:0}
+p{margin:8px 0;color:var(--muted)}
+header p{margin:8px 0 0}
 nav,.controls,.actions{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
-button,select{font:inherit;background:#233644;color:var(--ink);border:1px solid #526879;border-radius:7px;padding:7px 10px}
-button{cursor:pointer}button[aria-pressed=true]{background:var(--cyan);color:#0e2926;border-color:var(--cyan)}
-button:focus-visible,select:focus-visible,input:focus-visible{outline:2px solid #ffd086;outline-offset:3px}
-input[type=range]{accent-color:var(--cyan);width:min(30vw,230px)}
-.panel{margin-top:12px;background:var(--panel);border:1px solid var(--edge);border-radius:12px;padding:14px;min-width:0}
-.bench{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:12px}
-canvas{background:#0b1821;display:block;width:100%;border-radius:7px}
-#trace{height:175px;margin-top:8px}#ring{height:245px}
+nav{gap:5px;padding:5px;background:#0f1a27;border:1px solid #2c3e52;border-radius:11px;width:fit-content;max-width:100%;margin-bottom:14px}
+button,select{font:inherit;background:#223246;color:var(--ink);border:1px solid #42566e;border-radius:7px;padding:7px 10px}
+button,select,input[type=range]{cursor:pointer}
+button:hover,select:hover{background:#2d435b}
+nav button{border-color:transparent;background:transparent}
+button[aria-pressed=true]{background:#234845;color:#bcfff4;border-color:#5dbeb1}
+button:focus-visible,select:focus-visible,input:focus-visible{outline:2px solid var(--amber);outline-offset:3px}
+input[type=range],input[type=checkbox]{accent-color:var(--accent)}
+#speed{width:clamp(100px,19vw,280px)}
+#speedValue{color:var(--accent);font:600 13px var(--mono);min-width:160px}
+.controls{background:linear-gradient(#1b2939,#152131);padding:10px 13px;border:1px solid var(--line);border-radius:10px;margin-bottom:14px;gap:8px 12px}
+.controls #stop{margin-left:auto}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:12px;min-width:0;overflow:hidden;box-shadow:0 8px 22px #05080e65}
+.panel-heading{min-height:49px;padding:10px 15px;display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;border-bottom:1px solid var(--line);background:linear-gradient(110deg,#24364a,#192637 70%)}
+.bench{display:grid;grid-template-columns:minmax(0,1.8fr) minmax(345px,1fr);align-items:start;gap:14px}
+.stage,.instrument-column{display:grid;gap:14px;min-width:0}
+canvas{display:block;width:100%}
+#ring{height:clamp(255px,35vw,405px);background:#101b27}
+.stage-controls{padding:12px 15px}
+#ringNote{margin:0 0 12px}
+.fault-controls{display:flex;gap:8px 14px;align-items:center;flex-wrap:wrap}
+.fault-controls label{display:inline-flex;align-items:center;gap:7px;flex-wrap:wrap}
+#faultResistance{width:105px}
+#faultNote{margin-bottom:0}
+#faultNote:empty,#testNote:empty{display:none}
 .small{font-size:13px}
-#pins{display:flex;gap:7px;flex-wrap:wrap;margin:9px 0}
-.pin{flex:1;min-width:84px;font-size:13px;text-align:left}
-.pin strong{display:block;margin-bottom:3px}.probeR{color:var(--red)}.probeB{color:#e6edf5}
-.meter{border:2px solid #a88642;background:#282d30;border-radius:11px;padding:10px;margin-top:12px}.display{background:#caddb8;color:#1f301e;border-radius:6px;padding:7px 12px;font:bold clamp(20px,4vw,32px) monospace;display:block;text-align:right;margin-bottom:8px}
-.selectors{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}.selectors label{flex:1;min-width:130px}.selectors select{width:100%;margin-top:3px;font-size:14px}
+#trace{height:166px;background:#0a161c}
+#scopeNote{margin:0;padding:8px 13px;background:#0e1a24;color:#b6d1d9;font-family:var(--mono);font-size:11px}
+.meter{margin:13px;background:linear-gradient(135deg,#e3ad55,#997033 65%,#c79043);border:1px solid #e6b05f;border-radius:16px;padding:7px;box-shadow:0 7px 14px #070b14a0,inset 0 0 0 2px #69451575}
+.meter-body{border-radius:11px;background:linear-gradient(145deg,#2d3640,#171e26 68%);border:1px solid #111820;padding:12px;box-shadow:inset 0 1px 1px #68758075}
+.meter-head{display:flex;align-items:baseline;justify-content:space-between;gap:8px;margin-bottom:9px}
+.meter-head h2{font-size:15px}
+.meter-head span{font:600 10px var(--mono);color:#eac681}
+.lcd{border:3px solid #0d1319;border-radius:7px;background:radial-gradient(ellipse at 25% 5%,#dfebd3,#9fb598 93%);color:#1b2e23;box-shadow:inset 0 2px 5px #3b5049aa;padding:5px 10px 6px;min-height:74px}
+#meterModeLabel{font:700 11px var(--mono);display:block}
+.display{font:700 clamp(23px,3.2vw,39px)/1.15 var(--mono);display:block;text-align:right;letter-spacing:-.065em;min-height:1.15em;white-space:nowrap}
+.meter-controls{margin-top:10px;justify-content:space-between}
+.meter-controls label{display:flex;align-items:center;gap:7px}
+.meter-ports{display:flex;gap:11px;align-items:center}
+.meter-ports span{display:grid;justify-items:center;gap:2px;font:600 10px var(--mono);color:var(--muted)}
+.meter-ports span::before{content:"";width:16px;height:16px;border:3px solid #11171d;background:#070d11;border-radius:50%;box-shadow:0 0 0 1px #7b8790,inset 0 0 3px #667480}
+.meter-ports .red-jack::before{border-color:#bc5149;box-shadow:0 0 0 1px #ef9c90,inset 0 0 3px #667480}
+.meter-body p{margin:7px 0 0}
+#meterComparison{color:var(--amber)}
+.connector-work{border-top:1px solid var(--line);padding:13px}
+.selectors{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px;margin:10px 0}
+.selectors select{display:block;width:100%;margin-top:4px;font-size:13px}
+.probeR{color:var(--red)}.probeB{color:#d7e6f5}
+.connector-view{margin:10px 0 0}
+.connector-view figcaption strong,.connector-view figcaption span{display:block}
+.connector-view figcaption span{color:var(--muted)}
+#pins{display:flex;gap:6px;position:relative;padding:11px 10px 10px;margin-top:17px;border:2px solid #687886;border-radius:17px;background:linear-gradient(160deg,#515d67 0%,#222d38 25%,#131b23 65%);box-shadow:inset 0 0 0 4px #111920,0 4px 7px #0008}
+#pins::before{content:"";position:absolute;top:-11px;left:50%;transform:translateX(-50%);width:50px;height:12px;border:2px solid #667683;border-radius:6px 6px 0 0;background:linear-gradient(#52606b,#212c36)}
+#pins .pin{min-width:0;flex:1;text-align:center;background:linear-gradient(#17222b,#101720);padding:5px 3px;border-color:#536370;overflow-wrap:anywhere;line-height:1.2}
+#pins .pin:hover{border-color:#94d9dc}
+.pin{font-size:12px}
+.pin strong{display:block;margin-bottom:3px}
+#pins .pin strong{border:1px solid #65727c;border-radius:5px;background:#070d13;padding:4px;margin:0 auto 6px;max-width:100%;color:#f2d591;min-height:33px}
+#pins .pin strong::after{content:"";display:block;width:16px;height:5px;margin:3px auto 0;box-shadow:0 1px 2px #000;border-radius:1px;background:linear-gradient(#f3d99d,#8e683d)}
+#pins[data-side=harness] .pin strong::after{background:#0c0e10;border:1px solid #be9451}
+#pins .pin[data-red=true]{border-color:#f78179;box-shadow:inset 0 0 0 1px #f7817960}
+#pins .pin[data-com=true]{background:linear-gradient(#2d3c49,#152331)}
+.pinLeads{display:block;min-height:1.2em;margin-top:4px;font:700 10px var(--mono)}
+#groundPoint{margin-top:8px}
+.test-panel{padding:12px 15px}
+.test-panel h2{margin-bottom:8px}
+#testNote{margin-bottom:0}
 [hidden]{display:none!important}
-@media(max-width:700px){main{padding:12px}.bench{grid-template-columns:1fr;gap:0}}
+@media(max-width:900px){main{padding:17px}.bench{grid-template-columns:minmax(0,1.2fr) minmax(325px,1fr)}.controls #stop{margin-left:0}}
+@media(max-width:720px){main{padding:13px}.bench{grid-template-columns:minmax(0,1fr)}nav{width:100%}.controls #speedValue{min-width:0}#ring{height:clamp(208px,53vw,355px)}#trace{height:142px}}
+
 </style>
 </head>
 <body>
 <main>
-<h1>Wheel Speed Testing Simulator</h1>
+
+<header><div><h1>Wheel Speed Testing Simulator</h1><p>Inspect the pickup and encoder, then probe the connector and compare the signal.</p></div></header>
 <nav aria-label="Sensor type">
 <button type="button" data-sensor="hall" aria-pressed="true">3-wire Hall effect</button>
 <button type="button" data-sensor="passive" aria-pressed="false">2-wire passive</button>
 <button type="button" data-sensor="active" aria-pressed="false">2-wire magnetoresistive</button>
 </nav>
-
-<section class="panel" aria-labelledby="scopeTitle">
-<h2 id="scopeTitle">Reference oscilloscope</h2>
 <div class="controls">
 <label for="speed">Wheel speed</label><input type="range" id="speed" min="0" max="120" step="0.1" value="15">
 <output id="speedValue" for="speed"></output>
@@ -48,47 +104,65 @@ canvas{background:#0b1821;display:block;width:100%;border-radius:7px}
 <button type="button" id="pauseScope" aria-controls="trace scopeNote">Pause waveform</button>
 <label>Time window <select id="window"><option value="100">100 ms</option><option value="200" selected>200 ms</option><option value="500">500 ms</option><option value="1000">1 second</option></select></label>
 </div>
-<canvas id="trace" role="img" aria-label="Sensor reference oscilloscope trace"></canvas>
-<p id="scopeNote" class="small"></p>
-</section>
-
 <div class="bench">
-<section class="panel">
-<h2 id="ringTitle">Magnetic encoder ring</h2>
-<canvas id="ring" role="img" aria-label="Rotating wheel encoder and stationary sensor"></canvas>
+<div class="stage">
+<section class="panel" aria-labelledby="scopeTitle">
+<div class="panel-heading"><h2 id="scopeTitle">Reference oscilloscope</h2></div>
+<canvas id="trace" role="img" aria-label="Sensor reference oscilloscope trace"></canvas>
+<p id="scopeNote"></p>
+</section>
+<section class="panel" aria-labelledby="ringTitle">
+<div class="panel-heading"><h2 id="ringTitle">Magnetic encoder ring</h2><span id="sensorState" class="small"></span></div>
+<canvas id="ring" role="img" aria-label="Animated hub, encoder ring and wheel speed sensor cutaway"></canvas>
+<div class="stage-controls">
 <p id="ringNote" class="small"></p>
+<div class="fault-controls">
 <label>Sensor fault <select id="fault"></select></label>
 <label id="missingControl" hidden> Teeth missing <select id="missingCount"><option>1</option><option>2</option><option>3</option></select></label>
 <label id="resistanceControl" hidden> Added signal resistance <input id="faultResistance" type="range" min="100" max="4000" step="100" value="1500"> <output id="faultOhms" for="faultResistance"></output></label>
+</div>
 <p id="faultNote" class="small"></p>
-<h2>Guided tests</h2>
-<div id="tests" class="actions"></div>
-<p id="testNote" class="small" aria-live="polite"></p>
+</div>
 </section>
-
-<section class="panel">
-<h2>Sensor connector</h2>
+</div>
+<div class="instrument-column">
+<section class="panel" aria-labelledby="meterTitle">
+<div class="meter">
+<div class="meter-body"><div class="meter-head"><h2 id="meterTitle">Digital multimeter</h2><span>TRUE RMS</span></div>
+<div class="lcd"><span id="meterModeLabel"></span><output id="reading" class="display" aria-label="Multimeter reading"></output></div>
+<div class="actions meter-controls">
+<label>Mode <select id="mode"><option value="dc">DC voltage</option><option value="ac">AC voltage</option><option value="ohms">Resistance</option><option value="amps">DC milliamps</option></select></label>
+<div class="meter-ports" aria-label="Meter inputs"><span>COM</span><span class="red-jack" id="meterInputJack">V / Ω</span></div>
+</div>
+<p id="meterComparison" class="small" hidden></p>
+<p id="meterNote" class="small" aria-live="polite"></p>
+</div>
+</div>
+<div class="connector-work" aria-labelledby="connectorTitle">
+<h2 id="connectorTitle">Sensor connector</h2>
 <div class="actions">
 <label>Connection <select id="connection"><option value="connected">Connected / backprobe</option><option value="sensor">Unplugged / sensor side</option><option value="harness">Unplugged / harness side</option></select></label>
 <label id="powerLabel"><input id="power" type="checkbox" checked> Module power</label>
-</div>
-<div id="pins" aria-label="Connector pins"></div>
-
-<div class="meter">
-<h2>Digital multimeter</h2>
-<output id="reading" class="display" aria-label="Multimeter reading"></output>
-<div class="actions">
-<label>Mode <select id="mode"><option value="dc">DC voltage</option><option value="ac">AC voltage</option><option value="ohms">Resistance</option><option value="amps">DC milliamps</option></select></label>
 </div>
 <div class="selectors">
 <label class="probeR">Red probe <select id="red"></select></label>
 <label class="probeB">Black probe (COM) <select id="black"></select></label>
 </div>
-<p id="meterComparison" class="small" hidden></p>
-<p id="meterNote" class="small" aria-live="polite"></p>
+<figure class="connector-view">
+<figcaption class="small"><strong>Connector face · latch up</strong><span id="connectorSide"></span><span>Generic pin layout. Use the lead selectors or click the cavities to place probes.</span></figcaption>
+<div id="pins" aria-label="Numbered connector cavities"></div>
+<div id="groundPoint" hidden></div>
+</figure>
 </div>
 </section>
+<section class="panel test-panel">
+<h2>Guided tests</h2>
+<div id="tests" class="actions"></div>
+<p id="testNote" class="small" aria-live="polite"></p>
+</section>
 </div>
+</div>
+
 </main>
 <script>
 'use strict';
@@ -267,7 +341,7 @@ function configurePins(reset) {
       ...points.map(([value, name, label]) => new Option(name + ' — ' + label, value)));
     select.value = points.some(([value]) => value === previous) ? previous : -1;
   }
-  el('pins').replaceChildren(...points.map(([value, name, label]) => {
+  const buttons = points.map(([value, name, label]) => {
     const button = document.createElement('button');
     button.type = 'button';
     button.className = 'pin';
@@ -283,13 +357,27 @@ function configurePins(reset) {
       update();
     });
     return button;
-  }));
+  });
+  el('pins').dataset.side = el('connection').value;
+  const cavities = buttons.slice(0, sensor.pins.length);
+  if (el('connection').value === 'harness') cavities.reverse();
+  el('pins').replaceChildren(...cavities);
+  const ground = buttons.slice(sensor.pins.length);
+  el('groundPoint').replaceChildren(...ground);
+  el('groundPoint').hidden = ground.length === 0;
+  el('connectorSide').textContent = {
+    connected: 'Connected · cavity numbers for backprobing',
+    sensor: 'Unplugged · sensor-side terminal face',
+    harness: 'Unplugged · harness-side terminal face'
+  }[el('connection').value];
 }
 
 function update() {
-  for (const button of el('pins').children) {
+  for (const button of [...el('pins').children, ...el('groundPoint').children]) {
     const red = button.dataset.pin === el('red').value;
     const black = button.dataset.pin === el('black').value;
+    button.dataset.red = red;
+    button.dataset.com = black;
     const leads = button.querySelector('.pinLeads');
     leads.className = 'pinLeads ' + (red ? 'probeR' : 'probeB');
     leads.textContent = red && black ? '● RED + COM' : red ? '● RED' : black ? '● COM' : '';
@@ -360,46 +448,197 @@ function surface(id) {
   return {ctx, w, h};
 }
 
+function metalGradient(ctx, x1, y1, x2, y2, colors) {
+  const gradient = ctx.createLinearGradient(x1, y1, x2, y2);
+  for (const [offset, color] of colors) gradient.addColorStop(offset, color);
+  return gradient;
+}
+
+function disc(ctx, x, y, radius, fill, stroke, width = 1) {
+  ctx.beginPath();
+  ctx.arc(x, y, radius, 0, tau);
+  if (fill) {
+    ctx.fillStyle = fill;
+    ctx.fill();
+  }
+  if (stroke) {
+    ctx.strokeStyle = stroke;
+    ctx.lineWidth = width;
+    ctx.stroke();
+  }
+}
+
+function rounded(ctx, x, y, w, h, radius, fill, stroke) {
+  ctx.beginPath();
+  ctx.roundRect(x, y, w, h, radius);
+  ctx.fillStyle = fill;
+  ctx.fill();
+  if (stroke) {
+    ctx.strokeStyle = stroke;
+    ctx.lineWidth = 1;
+    ctx.stroke();
+  }
+}
+
+function wire(ctx, points, color, width = 1) {
+  ctx.beginPath();
+  ctx.moveTo(...points[0]);
+  for (const point of points.slice(1)) ctx.lineTo(...point);
+  ctx.lineJoin = 'round';
+  ctx.lineCap = 'round';
+  ctx.lineWidth = width;
+  ctx.strokeStyle = color;
+  ctx.stroke();
+}
+
+function callout(ctx, label, x, y, points, highlight = false) {
+  const color = highlight ? '#efc375' : '#8ca5ba';
+  wire(ctx, points, color);
+  disc(ctx, ...points.at(-1), 2.6, color);
+  const compact = ctx.getTransform().a / (devicePixelRatio || 1) < 0.65;
+  ctx.font = compact ? '600 22px system-ui' : '600 16px system-ui';
+  ctx.fillStyle = highlight ? '#ffdb9b' : '#e1edf7';
+  ctx.fillText(label, x, y, 724 - x);
+}
+
 function drawRing(powered, settings) {
   const {ctx, w, h} = surface('ring');
-  const x = w * 0.38, y = h * 0.51, radius = Math.min(w * 0.24, h * 0.34);
+  const background = ctx.createRadialGradient(w * .43, h * .33, 10, w * .43, h * .48, w * .65);
+  background.addColorStop(0, '#273d50');
+  background.addColorStop(1, '#101b27');
+  ctx.fillStyle = background;
+  ctx.fillRect(0, 0, w, h);
+  ctx.lineWidth = 1;
+  ctx.strokeStyle = '#7397b418';
+  ctx.beginPath();
+  for (let x = 16; x < w; x += 24) {
+    ctx.moveTo(x, 0);
+    ctx.lineTo(x, h);
+  }
+  for (let y = 14; y < h; y += 24) {
+    ctx.moveTo(0, y);
+    ctx.lineTo(w, y);
+  }
+  ctx.stroke();
+
+  const scale = Math.min(w / 744, h / 356);
+  const steel = kind === 'passive';
+  const gap = settings.fault === 'gap';
+  const x = 236, y = 180, radius = 124;
+  const tip = x + radius + (gap ? 33 : 11);
+  ctx.save();
+  ctx.translate((w - 744 * scale) / 2, (h - 356 * scale) / 2);
+  ctx.scale(scale, scale);
+
+  const flange = metalGradient(ctx, -107, -118, 117, 118, [
+    [0, '#d3dde2'], [.23, '#98aab2'], [.48, '#5d707e'], [.73, '#a9b8be'], [1, '#435561']
+  ]);
+  const inner = metalGradient(ctx, -63, -76, 69, 76, [
+    [0, '#9cb0ba'], [.32, '#4b6272'], [.59, '#81949f'], [1, '#263747']
+  ]);
+  const polished = metalGradient(ctx, -74, -122, 92, 108, [
+    [0, '#536a79'], [.2, '#e3edf0'], [.44, '#748693'], [.65, '#435866'], [.84, '#b6c6cb'], [1, '#293e4d']
+  ]);
+  const toothMetal = metalGradient(ctx, 110, -10, 125, 10, [
+    [0, '#657987'], [.37, '#cfdbde'], [.62, '#8298a5'], [1, '#465a69']
+  ]);
+
   ctx.save();
   ctx.translate(x, y);
+  disc(ctx, 6, 9, radius + 3, '#0b151eb8');
   ctx.rotate(-rotation);
-  ctx.fillStyle = '#233743';
-  ctx.beginPath();
-  ctx.arc(0, 0, radius, 0, tau);
-  ctx.fill();
-  const steel = kind === 'passive';
+  disc(ctx, 0, 0, 117, '#3e4e5a', '#b0c1ca', 2);
+  disc(ctx, 0, 0, 108, polished, '#273843', 1.5);
+  disc(ctx, 0, 0, 99, flange, '#c2d1d7', 2);
+  disc(ctx, 0, 0, 81, inner, '#3e5665', 1.5);
+  for (const groove of [85, 89, 92, 95, 100, 102, 105]) {
+    disc(ctx, 0, 0, groove, null, '#d9e1e438', .8);
+  }
+
+  for (let bolt = 0; bolt < 5; bolt++) {
+    const angle = bolt * tau / 5;
+    const bx = 64 * Math.cos(angle), by = 64 * Math.sin(angle);
+    disc(ctx, bx + 1, by + 1, 12, '#243443');
+    disc(ctx, bx, by, 10.5, polished, '#cad9db');
+    disc(ctx, bx, by, 6.5, '#26353f', '#5e6e79');
+  }
+  disc(ctx, 0, 0, 38, polished, '#b5c4c9', 2);
+  disc(ctx, 0, 0, 30, '#283a49', '#647c8c', 3);
+  disc(ctx, 0, 0, 22, '#0a131d', '#8da1ab', 1);
+  ctx.save();
   const count = steel ? teeth : 2 * teeth;
   for (let i = 0; i < count; i++) {
-    const markedPole = !steel && weakSector(i / 2, settings.fault);
-    ctx.fillStyle = steel ? '#acbbc4' : markedPole ? '#607280' : i % 2 ? '#56a6de' : '#ec7777';
+    const angle = i * tau / count;
     if (steel) {
-      if (pickupGain(i, settings) !== 0.05) ctx.fillRect(radius - 3, -radius * 0.068, 11, radius * 0.136);
-    } else {
+      if (pickupGain(i, settings) === 0.05) continue;
+      ctx.save();
+      ctx.rotate(angle);
       ctx.beginPath();
-      ctx.arc(0, 0, radius + 4, 0, tau / count - 0.015);
-      ctx.arc(0, 0, radius - 11, tau / count - 0.015, 0, true);
+      ctx.moveTo(111, -9);
+      ctx.lineTo(121, -7);
+      ctx.lineTo(125, -4);
+      ctx.lineTo(125, 4);
+      ctx.lineTo(121, 7);
+      ctx.lineTo(111, 9);
+      ctx.closePath();
+      ctx.fillStyle = toothMetal;
       ctx.fill();
+      ctx.strokeStyle = '#526875';
+      ctx.lineWidth = 1;
+      ctx.stroke();
+      ctx.restore();
+    } else {
+      const marked = weakSector(i / 2, settings.fault);
+      ctx.beginPath();
+      ctx.arc(0, 0, radius, angle, angle + tau / count - 0.011);
+      ctx.arc(0, 0, 109, angle + tau / count - 0.011, angle, true);
+      ctx.closePath();
+      ctx.fillStyle = marked ? '#4b5061' : i % 2 ? '#608faa' : '#a46b66';
+      ctx.fill();
+      ctx.strokeStyle = marked ? '#c39153' : '#1b2630';
+      ctx.stroke();
     }
-    ctx.rotate(tau / count);
   }
   ctx.restore();
-  ctx.fillStyle = '#09141c';
-  ctx.beginPath();
-  ctx.arc(x, y, radius * 0.31, 0, tau);
-  ctx.fill();
-  const tip = x + radius + (settings.fault === 'gap' ? 28 : 15);
-  ctx.fillStyle = powered || steel ? '#61e6ca' : '#607280';
-  ctx.fillRect(tip, y - 9, 12, 18);
-  ctx.fillStyle = '#557183';
-  ctx.fillRect(tip + 12, y - 16, 36, 32);
-  ctx.fillStyle = '#dcebf1';
-  ctx.font = '12px system-ui';
-  ctx.textAlign = 'center';
-  ctx.fillText('Sensor', Math.min(w - 27, tip + 30), y - 24);
-  ctx.fillText(steel ? 'Steel teeth' : 'Alternating north / south poles', x, h - 15);
+  ctx.restore();
+
+  const sensorBody = metalGradient(ctx, tip, y - 22, tip, y + 23, [
+    [0, '#637686'], [.26, '#313e4a'], [.5, '#1c2933'], [.8, '#101a25'], [1, '#2a3a49']
+  ]);
+  // Molded mounting ear and probe housing stay fixed while the hub rotates.
+  rounded(ctx, tip + 89, y - 46, 38, 81, 11, sensorBody, '#7b8e9a');
+  disc(ctx, tip + 108, y - 35, 7.5, '#111c27', '#8297a4', 3);
+  wire(ctx, [[tip + 152, y], [tip + 182, y], [tip + 197, y + 15], [tip + 208, y + 35], [tip + 237, y + 50]], '#101820', 12);
+  wire(ctx, [[tip + 152, y - 1], [tip + 182, y - 1], [tip + 198, y + 15], [tip + 209, y + 34], [tip + 237, y + 48]], '#596875', 2);
+  rounded(ctx, tip, y - 16, 47, 32, 5, sensorBody, '#8094a3');
+  rounded(ctx, tip + 32, y - 22, 125, 44, 7, sensorBody, '#8496a1');
+  rounded(ctx, tip + 12, y - 12, 78, 24, 4, '#0b1721', '#526678');
+  rounded(ctx, tip + 3, y - 9, 17, 18, 2, '#7c8c98', '#b2bdc5');
+  if (steel) {
+    const copper = metalGradient(ctx, tip, y - 10, tip, y + 10, [
+      [0, '#ffe0a4'], [.35, '#de9862'], [.7, '#9b5438'], [1, '#c28151']
+    ]);
+    for (let i = 0; i < 9; i++) rounded(ctx, tip + 24 + i * 4, y - 9, 3.4, 18, 1, copper);
+    rounded(ctx, tip + 61, y - 7, 23, 14, 3, '#a7685d', '#cba089');
+  } else {
+    rounded(ctx, tip + 22, y - 6, 63, 12, 2, '#386c60', '#75a89a');
+    rounded(ctx, tip + 23, y - 8, 16, 16, 2, powered ? '#173e3e' : '#263140', powered ? '#80d6c1' : '#6c8490');
+    for (let i = 0; i < 3; i++) wire(ctx, [[tip + 40, y - 4 + i * 4], [tip + 66, y - 4 + i * 4]], '#c99a55');
+    rounded(ctx, tip + 66, y - 6, 13, 12, 2, '#142029', '#8598a4');
+  }
+  for (let i = 0; i < 4; i++) {
+    wire(ctx, [[tip + 133 + i * 4, y - 14], [tip + 133 + i * 4, y + 14]], '#697c89', 1.5);
+  }
+
+  callout(ctx, steel ? 'Steel tone ring' : 'Multipole encoder', 28, 41, [[156, 46], [172, 46], [190, 77]]);
+  callout(ctx, 'Wheel hub', 29, 310, [[107, 306], [130, 306], [165, 249]]);
+  callout(ctx, gap ? 'Excessive air gap' : 'Air gap', 392, 89, [[408, 96], [395, 120], [(x + radius + tip) / 2, y - 5]], gap);
+  callout(ctx, steel ? 'Coil and magnet' : kind === 'hall' ? 'Hall sensing element' : 'Magnetoresistive element',
+    452, 292, [[454, 274], [454, 244], [tip + (steel ? 48 : 30), y + 6]]);
+  if (settings.fault === 'corrosion') {
+    callout(ctx, 'Signal lead resistance', 514, 90, [[572, 96], [572, 119], [tip + 197, y + 15]], true);
+  }
+  ctx.restore();
 }
 
 function drawTrace({type, speed, powered, phase, rotation, ms, settings, connection}) {
@@ -408,7 +647,7 @@ function drawTrace({type, speed, powered, phase, rotation, ms, settings, connect
   const limit = Math.max(0.5, Math.ceil(passivePeak(speed) * 2) / 2);
   const range = type === 'passive' ? [-limit, limit] : sensors[type].range;
   const hz = frequency(speed);
-  const left = 40, top = 10, width = w - left - 14, height = h - top - 27;
+  const left = 43, top = 11, width = w - left - 25, height = h - top - 28;
   const padding = (range[1] - range[0]) * 0.12;
   const y = v => top + (range[1] + padding - v) / (range[1] - range[0] + 2 * padding) * height;
   ctx.font = '11px system-ui';
@@ -418,13 +657,20 @@ function drawTrace({type, speed, powered, phase, rotation, ms, settings, connect
     ctx.beginPath(); ctx.moveTo(left, y(v)); ctx.lineTo(left + width, y(v)); ctx.stroke();
     ctx.fillText(v + ' V', 4, y(v) + 4);
   }
+  ctx.strokeStyle = '#223740';
+  for (let i = 1; i < 20; i++) {
+    const x = left + width * i / 20;
+    ctx.beginPath(); ctx.moveTo(x, top); ctx.lineTo(x, top + height); ctx.stroke();
+  }
+  ctx.strokeStyle = '#405964';
   for (let i = 0; i <= 4; i++) {
     const x = left + width * i / 4;
     ctx.beginPath(); ctx.moveTo(x, top); ctx.lineTo(x, top + height); ctx.stroke();
-    ctx.fillText(ms * i / 4, x - 8, h - 5);
+    ctx.textAlign = i === 4 ? 'right' : i === 0 ? 'left' : 'center';
+    ctx.fillText(i === 4 ? ms + ' ms' : ms * i / 4, x, h - 5);
   }
   ctx.strokeStyle = '#61e6ca';
-  ctx.lineWidth = 2;
+  ctx.lineWidth = 1.6;
   ctx.beginPath();
   const samples = Math.max(Math.ceil(width * 2), Math.ceil(hz * ms / 1000 * 30));
   for (let i = 0; i <= samples; i++) {
@@ -470,7 +716,10 @@ function frame(now) {
   lastTrace = {type: kind, speed, powered: result.powered, phase, rotation, ms: Number(el('window').value), settings, connection};
   const status = drawTrace(frozenTrace ?? lastTrace);
   const scopeStatus = frozenTrace ? 'Paused · ' + status : status;
+  const modeLabel = {dc: 'V ⎓', ac: 'V ~', ohms: 'Ω', amps: 'mA ⎓'}[mode];
+  const sensorStatus = kind === 'passive' ? 'Passive pickup' : result.powered ? 'Sensor powered' : 'Sensor unpowered';
   for (const [id, value] of [['speedValue', speed + ' km/h · ' + rpm(speed).toFixed(0) + ' rpm'], ['scopeNote', scopeStatus],
+    ['sensorState', sensorStatus], ['meterModeLabel', modeLabel], ['meterInputJack', mode === 'amps' ? 'mA' : 'V / Ω'],
     ['reading', result.display], ['meterComparison', comparison], ['meterNote', result.note]]) {
     if (el(id).textContent !== value) el(id).textContent = value;
   }
