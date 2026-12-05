@@ -2,69 +2,149 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Blower Motor System Simulator</title>
 <style>
-:root{color-scheme:dark;font:16px system-ui,sans-serif;background:#0e1922;color:#eef7fa}
-*{box-sizing:border-box}body{margin:0}main{max-width:1200px;margin:auto;padding:24px}h1,h2,p{margin:0}h1{font-size:clamp(25px,4vw,37px)}h2{font-size:18px}header p,figcaption,.note{color:#b7cbd5;margin-top:8px;line-height:1.5}.layout{display:grid;grid-template-columns:1fr 1.15fr 1.35fr;gap:12px;margin:18px 0}.panel{background:#162732;border:1px solid #395363;border-radius:12px;padding:16px;text-align:center;min-width:0}.dial{position:relative;margin:14px auto;width:122px;height:122px;border-radius:50%;border:5px solid #6d8490;background:radial-gradient(circle at 38% 28%,#445d69,#192832 76%);box-shadow:0 5px 0 #0b151c}.pointer{position:absolute;inset:0;transform:rotate(-120deg);transition:transform .2s}.pointer::before{content:'';position:absolute;left:calc(50% - 3px);top:10px;width:6px;height:28px;background:#ffcf70;border-radius:3px}.buttons{display:flex;justify-content:center;flex-wrap:wrap;gap:6px}button{font:inherit;color:#edf7fb;background:#243f50;border:1px solid #577485;border-radius:6px;padding:7px 9px;cursor:pointer}button[aria-pressed=true]{color:#18232a;background:#ffcf70;border-color:#ffcf70;font-weight:750}button:focus-visible{outline:2px solid white;outline-offset:3px}.pack{width:100%;max-height:160px}.blower{width:100%;max-height:225px}.schematic{margin:0;text-align:left}.diagram-scroll{overflow:auto}.diagram{display:block;width:100%;min-width:690px;height:auto;margin-top:9px}.wire{fill:none;stroke:#647e8c;stroke-width:4;stroke-linejoin:round;stroke-linecap:round}.live{stroke:#ffd26d}.node{fill:#a9bdc8}.label{font:15px system-ui,sans-serif;fill:#eff7fa;text-anchor:middle}.small{font-size:12px}.flow{fill:#fff4c5;pointer-events:none}.symbol{fill:#162732;stroke:#91a9b6;stroke-width:2}.value{min-height:2.7em;margin-top:4px;color:#ffe19b}#speedStatus{min-height:1.5em}#description{min-height:3em;margin:10px 0 0;color:#eef7fa;line-height:1.45}.legend{color:#ffd26d} @media(max-width:730px){main{padding:12px}.layout{grid-template-columns:1fr}.blower{max-height:250px}}
-.meters{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;margin:8px 0 0}.meters div{background:#101e27;border-radius:6px;padding:6px 9px}.meters dt{font-size:.78rem;color:#b7cbd5}.meters dd{margin:2px 0 0;font-variant-numeric:tabular-nums;font-weight:700;color:#ffe19b}
-#resistorFault{font:inherit;margin:8px;padding:5px 8px}.wire.fault{stroke:#ff8a7c;stroke-dasharray:4 5}
+:root{color-scheme:dark;--bg:#0b131e;--card:#152233;--line:#354a60;--ink:#f0f5fa;--muted:#b1c2d3;--gold:#ffd181;--fault:#ff987f;--air:#78d7f0;--mono:ui-monospace,Consolas,monospace;font:15px/1.45 system-ui,sans-serif}
+*{box-sizing:border-box}body{margin:0;color:var(--ink);background:radial-gradient(ellipse at 32% 0,#1b3046 0,transparent 62%),var(--bg)}
+main{max-width:1370px;margin:auto;padding:25px 25px 40px}h1,h2,p,figure{margin:0}h1{font-size:clamp(24px,4vw,37px);line-height:1.1;letter-spacing:-.035em}
+header{margin:0 0 15px}header p{margin:7px 0 0;color:var(--muted)}h2{font-size:17px}.panel{background:var(--card);border:1px solid var(--line);border-radius:12px;overflow:hidden;min-width:0;box-shadow:0 6px 15px #060d16a0}
+.heading{min-height:44px;display:flex;align-items:center;justify-content:space-between;gap:7px;flex-wrap:wrap;padding:8px 12px;background:linear-gradient(100deg,#263a50,#1b293b);border-bottom:1px solid var(--line)}
+.layout{display:grid;grid-template-columns:minmax(190px,.88fr) minmax(245px,1.15fr) minmax(300px,1.48fr);gap:12px;margin-bottom:12px}
+.dial-body{display:grid;justify-items:center;padding:12px;gap:11px}.knob-frame{border-radius:50%;width:126px;height:126px;display:grid;place-items:center;background:linear-gradient(145deg,#5e6c78,#151f2b 45%,#04101b);border:2px solid #81909b;box-shadow:0 7px 12px #0009,inset 0 0 0 4px #182330}
+.dial{position:relative;width:104px;height:104px;border-radius:50%;background:repeating-conic-gradient(#182632 0deg 4deg,#303e4b 4deg 7deg);box-shadow:inset 0 0 0 2px #8997a17d}
+.dial::after{content:"";position:absolute;inset:8px;border-radius:50%;background:radial-gradient(circle at 30% 20%,#465764,#283746 50%,#15222c);box-shadow:inset 0 0 0 1px #8c9aa473}
+.pointer{position:absolute;inset:0;transform:rotate(-120deg);transition:transform .17s;z-index:1}.pointer::before{content:"";position:absolute;top:10px;left:calc(50% - 3px);width:6px;height:23px;background:var(--gold);border-radius:3px}
+.buttons{display:flex;gap:4px;justify-content:center;flex-wrap:wrap}button,select{font:inherit;color:var(--ink);background:#24384c;border:1px solid #617789;border-radius:7px;padding:5px 8px}
+button{cursor:pointer}.buttons button{min-width:42px;font-size:13px}button:hover,select:hover{background:#304b64}button[aria-pressed=true]{background:var(--gold);color:#251b0d;border-color:var(--gold);font-weight:700}
+:focus-visible{outline:2px solid #fff0ad;outline-offset:3px}.fault-control{display:flex;gap:6px;align-items:center;flex-wrap:wrap;font-size:13px;margin:2px 0}
+.art{background:radial-gradient(ellipse at 44% 45%,#283e53,#162435 72%);display:block;width:100%;height:clamp(166px,18vw,215px)}
+.component-status{font:600 12px var(--mono);color:var(--gold)}.pack-values{display:flex;justify-content:center;gap:12px;flex-wrap:wrap;padding:8px 8px 0;font:12px var(--mono);color:var(--muted)}
+#packStatus{padding:8px 12px;text-align:center;color:var(--muted);font-size:13px;min-height:35px}
+.meters{margin:0;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));background:#162335;gap:1px}
+.meters>div{background:#111b2a;padding:7px 8px;min-width:0}
+.meters dt{font-size:11px;line-height:1.2;color:var(--muted)}
+.meters dd{margin:4px 0 0;font:600 clamp(12px,1.3vw,16px) var(--mono);color:var(--gold)}
+.schematic figcaption{padding:10px 12px 12px;color:var(--muted);font-size:13px;border-top:1px solid var(--line)}
+#description{padding:8px 12px;min-height:38px;background:#172638;color:var(--ink);font-size:14px}
+.schematic .meters>div{padding:8px 12px}
+.diagram-scroll{overflow:auto;background:#0f1b2a}
+.diagram{display:block;width:100%;min-width:690px;height:auto}
+.wire{fill:none;stroke:#8a9dad;stroke-width:2.6;stroke-linejoin:round;stroke-linecap:round}
+.wire.live{stroke:var(--gold);stroke-width:3.25}.wire.fault{stroke:var(--fault)}.coil-break{stroke:var(--fault);stroke-width:2;fill:none}
+.label{fill:#e8f1fa;font:600 15px system-ui,sans-serif;text-anchor:middle}.sub{fill:#bacbda;font:13px var(--mono);text-anchor:middle}.node{fill:#abbfcd}
+.node.live{fill:var(--gold)}.flow{fill:#fff6d5;pointer-events:none}.fault-label{fill:var(--fault)}
+.pack-coil{fill:none;stroke:url(#bronze);stroke-width:3.3;stroke-linejoin:round;stroke-linecap:round}
+.pack-coil.live{stroke:var(--gold)}.pack-coil.fault{stroke:var(--fault)}.fault-readout{color:var(--fault)}
+.key{display:flex;flex-wrap:wrap;gap:8px 13px;font-size:12px;color:var(--muted)}
+.key span::before{content:"";display:inline-block;width:20px;height:3px;margin-right:5px;vertical-align:middle;background:#8a9dad}.key .current::before{background:var(--gold)}.key .failure::before{background:var(--fault)}
+@media(max-width:880px){main{padding:14px}.layout{grid-template-columns:minmax(167px,.9fr) minmax(180px,1fr) minmax(230px,1.35fr)}.motor-meters{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:640px){.layout{grid-template-columns:1fr}.art{height:197px}.schematic .meters{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(prefers-reduced-motion:reduce){.pointer{transition:none}}
 </style>
 </head>
-<body>
-<main>
-<header><h1>Blower Motor System Simulator</h1><p>Turn the HVAC dial to trace current through a conventional four-speed blower circuit.</p></header>
+<body><main>
+<header><h1>Blower Motor System Simulator</h1><p>Follow the current from the fused supply to chassis ground as you select blower speeds and open a resistor.</p></header>
 <div class="layout">
-<section class="panel"><h2>HVAC blower dial</h2><div class="dial" aria-hidden="true"><div id="pointer" class="pointer"></div></div>
-<div class="buttons" role="group" aria-label="Blower speed">
+ <section class="panel" aria-labelledby="dial-title"><div class="heading"><h2 id="dial-title">HVAC speed switch</h2></div>
+ <div class="dial-body"><div class="knob-frame" aria-hidden="true"><div class="dial"><div class="pointer" id="pointer"></div></div></div>
+ <div class="buttons" role="group" aria-label="Blower speed">
 <button type="button" aria-pressed="true">Off</button><button type="button" aria-pressed="false">Low</button><button type="button" aria-pressed="false">Med 1</button><button type="button" aria-pressed="false">Med 2</button><button type="button" aria-pressed="false">High</button>
-</div><p class="note" id="speedStatus">Off selected</p></section>
-<section class="panel"><h2>Blower resistor pack</h2>
-<svg class="pack" viewBox="0 0 300 155" role="img" aria-label="Three resistor coils and their wiring">
-<rect x="21" y="25" width="258" height="94" rx="12" fill="#243946" stroke="#668697" stroke-width="2"/>
-<path d="M0 76H33 M267 76H300 M104 76V134 M194 76V134" class="wire"/>
-<path id="pack1" d="M33 76H39l5 -14 8 28 8 -28 8 28 8 -28 8 28 8 -14H104" class="wire"/>
-<path id="pack2" d="M104 76H120l5 -14 8 28 8 -28 8 28 8 -28 8 28 8 -14H194" class="wire"/>
-<path id="pack3" d="M194 76H205l5 -14 8 28 8 -28 8 28 8 -28 8 28 8 -14H267" class="wire"/>
-<g fill="#9db5c2"><circle cx="104" cy="76" r="5"/><circle cx="194" cy="76" r="5"/></g>
-</svg><p class="value" id="packStatus">No current through the resistor pack</p></section>
-<section class="panel"><h2>Blower motor and wheel</h2>
-<svg class="blower" viewBox="0 0 300 230" role="img" aria-label="Animated squirrel-cage blower wheel">
-<path d="M145 17c-62 0-111 40-111 96 0 57 46 98 107 98 38 0 68-14 88-40h55v-62h-38C240 51 202 17 145 17Z" fill="#263d4b" stroke="#76909f" stroke-width="4"/>
-<circle cx="139" cy="114" r="83" fill="#101e27" stroke="#8da6b2" stroke-width="3"/>
-<g transform="translate(139 114)"><g id="wheel"><circle r="71" fill="#192e3b" stroke="#95b4c3" stroke-width="4"/><g id="blades"></g><circle r="23" fill="#486675" stroke="#b4cad3" stroke-width="3"/><circle r="8" fill="#c5d6dc"/></g></g>
-<path id="air" d="M241 130h31l-8-6m8 6-8 6m-23 14h31l-8-6m8 6-8 6" fill="none" stroke="#a6e4ff" stroke-width="3" stroke-linecap="round" opacity="0"/>
-</svg><p class="value" id="motorStatus">Motor stopped</p>
-<dl class="meters"><div><dt>Motor + to chassis</dt><dd><output id="motorPositive">0.0 V</output></dd></div><div><dt>Motor − to chassis</dt><dd><output id="motorNegative">0.0 V</output></dd></div><div><dt>Across motor (+ to −)</dt><dd><output id="motorVolts">0.0 V</output></dd></div><div><dt>Motor current</dt><dd><output id="motorAmps">0.0 A</output></dd></div></dl></section>
+</div><div class="fault-control"><label for="resistorFault">Resistor fault</label>
+<select id="resistorFault"><option value="0">None</option><option value="1">R1 open</option><option value="2">R2 open</option><option value="3">R3 open</option></select></div></div></section>
+ <section class="panel" aria-labelledby="pack-title"><div class="heading"><h2 id="pack-title">Resistor pack cutaway</h2></div>
+ 
+<svg class="art" viewBox="0 0 408 206" role="img" aria-label="Three wire-wound blower resistors on an insulating plate with a four-pin connector">
+<defs>
+ <linearGradient id="pack-plate" x2="0" y2="1"><stop stop-color="#a2a6a1"/><stop offset=".32" stop-color="#767b79"/><stop offset="1" stop-color="#484c50"/></linearGradient>
+ <linearGradient id="pack-case" x2=".15" y2="1"><stop stop-color="#647687"/><stop offset=".35" stop-color="#344352"/><stop offset="1" stop-color="#111b24"/></linearGradient>
+ <linearGradient id="bronze" x2="0" y2="1"><stop stop-color="#fff0c0"/><stop offset=".48" stop-color="#c99860"/><stop offset=".80" stop-color="#a36343"/><stop offset="1" stop-color="#eead77"/></linearGradient>
+</defs>
+<path d="M51 60V44q0-7 9-7h54q8 0 8 8v15m164 0V45q0-8 9-8h52q9 0 9 8v15" fill="url(#pack-case)" stroke="#8295a2" stroke-width="2"/>
+<g fill="#141e28" stroke="#8c9eaa" stroke-width="1.6"><circle cx="82" cy="49" r="6"/><circle cx="325" cy="49" r="6"/></g>
+<rect x="17" y="67" width="374" height="74" rx="10" fill="#0b1421" opacity=".62" transform="translate(2 6)"/>
+<rect x="15" y="60" width="374" height="76" rx="10" fill="url(#pack-plate)" stroke="#c2c3ac"/>
+<path d="M24 67h351M24 128h351" stroke="#b9bca475" stroke-width="2"/>
+<g fill="#53626b" stroke="#b3bcc1" stroke-width="1.5">
+ <rect x="29" y="89" width="22" height="22" rx="3"/><rect x="132" y="90" width="30" height="20" rx="2"/>
+ <rect x="243" y="90" width="30" height="20" rx="2"/><rect x="354" y="89" width="22" height="22" rx="3"/>
+</g>
+<path d="M40 111V144H156m-8-34v30l37 13m72-43v30l-33 13m139-42v34H256" fill="none" stroke="#b17750" stroke-width="3"/>
+<path id="pack3" d="M49.00,100.00 L50.00,109.40 L51.00,115.22 L52.00,115.22 L53.00,109.40 L54.00,100.00 L55.00,90.60 L56.00,84.78 L57.00,84.78 L58.00,90.60 L59.00,100.00 L60.00,109.40 L61.00,115.22 L62.00,115.22 L63.00,109.40 L64.00,100.00 L65.00,90.60 L66.00,84.78 L67.00,84.78 L68.00,90.60 L69.00,100.00 L70.00,109.40 L71.00,115.22 L72.00,115.22 L73.00,109.40 L74.00,100.00 L75.00,90.60 L76.00,84.78 L77.00,84.78 L78.00,90.60 L79.00,100.00 L80.00,109.40 L81.00,115.22 L82.00,115.22 L83.00,109.40 L84.00,100.00 L85.00,90.60 L86.00,84.78 L87.00,84.78 L88.00,90.60 L89.00,100.00 L90.00,109.40 L91.00,115.22 L92.00,115.22 L93.00,109.40 L94.00,100.00 L95.00,90.60 L96.00,84.78 L97.00,84.78 L98.00,90.60 L99.00,100.00 L100.00,109.40 L101.00,115.22 L102.00,115.22 L103.00,109.40 L104.00,100.00 L105.00,90.60 L106.00,84.78 L107.00,84.78 L108.00,90.60 L109.00,100.00 L110.00,109.40 L111.00,115.22 L112.00,115.22 L113.00,109.40 L114.00,100.00 L115.00,90.60 L116.00,84.78 L117.00,84.78 L118.00,90.60 L119.00,100.00 L120.00,109.40 L121.00,115.22 L122.00,115.22 L123.00,109.40 L124.00,100.00 L125.00,90.60 L126.00,84.78 L127.00,84.78 L128.00,90.60 L129.00,100.00 L130.00,109.40 L131.00,115.22 L132.00,115.22" data-broken="M49.00,100.00 L50.00,109.40 L51.00,115.22 L52.00,115.22 L53.00,109.40 L54.00,100.00 L55.00,90.60 L56.00,84.78 L57.00,84.78 L58.00,90.60 L59.00,100.00 L60.00,109.40 L61.00,115.22 L62.00,115.22 L63.00,109.40 L64.00,100.00 L65.00,90.60 L66.00,84.78 L67.00,84.78 L68.00,90.60 L69.00,100.00 L70.00,109.40 L71.00,115.22 L72.00,115.22 L73.00,109.40 L74.00,100.00 L75.00,90.60 L76.00,84.78 L77.00,84.78 L78.00,90.60 L79.00,100.00 L80.00,109.40 L81.00,115.22 L82.00,115.22 L83.00,109.40 L84.00,100.00 L85.00,90.60 L86.00,84.78 L87.00,84.78 L88.00,90.60 L89.00,100.00 M92.00,115.22 L93.00,109.40 L94.00,100.00 L95.00,90.60 L96.00,84.78 L97.00,84.78 L98.00,90.60 L99.00,100.00 L100.00,109.40 L101.00,115.22 L102.00,115.22 L103.00,109.40 L104.00,100.00 L105.00,90.60 L106.00,84.78 L107.00,84.78 L108.00,90.60 L109.00,100.00 L110.00,109.40 L111.00,115.22 L112.00,115.22 L113.00,109.40 L114.00,100.00 L115.00,90.60 L116.00,84.78 L117.00,84.78 L118.00,90.60 L119.00,100.00 L120.00,109.40 L121.00,115.22 L122.00,115.22 L123.00,109.40 L124.00,100.00 L125.00,90.60 L126.00,84.78 L127.00,84.78 L128.00,90.60 L129.00,100.00 L130.00,109.40 L131.00,115.22 L132.00,115.22" class="pack-coil"/><path id="pack2" d="M160.00,100.00 L161.00,109.40 L162.00,115.22 L163.00,115.22 L164.00,109.40 L165.00,100.00 L166.00,90.60 L167.00,84.78 L168.00,84.78 L169.00,90.60 L170.00,100.00 L171.00,109.40 L172.00,115.22 L173.00,115.22 L174.00,109.40 L175.00,100.00 L176.00,90.60 L177.00,84.78 L178.00,84.78 L179.00,90.60 L180.00,100.00 L181.00,109.40 L182.00,115.22 L183.00,115.22 L184.00,109.40 L185.00,100.00 L186.00,90.60 L187.00,84.78 L188.00,84.78 L189.00,90.60 L190.00,100.00 L191.00,109.40 L192.00,115.22 L193.00,115.22 L194.00,109.40 L195.00,100.00 L196.00,90.60 L197.00,84.78 L198.00,84.78 L199.00,90.60 L200.00,100.00 L201.00,109.40 L202.00,115.22 L203.00,115.22 L204.00,109.40 L205.00,100.00 L206.00,90.60 L207.00,84.78 L208.00,84.78 L209.00,90.60 L210.00,100.00 L211.00,109.40 L212.00,115.22 L213.00,115.22 L214.00,109.40 L215.00,100.00 L216.00,90.60 L217.00,84.78 L218.00,84.78 L219.00,90.60 L220.00,100.00 L221.00,109.40 L222.00,115.22 L223.00,115.22 L224.00,109.40 L225.00,100.00 L226.00,90.60 L227.00,84.78 L228.00,84.78 L229.00,90.60 L230.00,100.00 L231.00,109.40 L232.00,115.22 L233.00,115.22 L234.00,109.40 L235.00,100.00 L236.00,90.60 L237.00,84.78 L238.00,84.78 L239.00,90.60 L240.00,100.00 L241.00,109.40 L242.00,115.22 L243.00,115.22" data-broken="M160.00,100.00 L161.00,109.40 L162.00,115.22 L163.00,115.22 L164.00,109.40 L165.00,100.00 L166.00,90.60 L167.00,84.78 L168.00,84.78 L169.00,90.60 L170.00,100.00 L171.00,109.40 L172.00,115.22 L173.00,115.22 L174.00,109.40 L175.00,100.00 L176.00,90.60 L177.00,84.78 L178.00,84.78 L179.00,90.60 L180.00,100.00 L181.00,109.40 L182.00,115.22 L183.00,115.22 L184.00,109.40 L185.00,100.00 L186.00,90.60 L187.00,84.78 L188.00,84.78 L189.00,90.60 L190.00,100.00 L191.00,109.40 L192.00,115.22 L193.00,115.22 L194.00,109.40 L195.00,100.00 L196.00,90.60 L197.00,84.78 L198.00,84.78 L199.00,90.60 L200.00,100.00 M203.00,115.22 L204.00,109.40 L205.00,100.00 L206.00,90.60 L207.00,84.78 L208.00,84.78 L209.00,90.60 L210.00,100.00 L211.00,109.40 L212.00,115.22 L213.00,115.22 L214.00,109.40 L215.00,100.00 L216.00,90.60 L217.00,84.78 L218.00,84.78 L219.00,90.60 L220.00,100.00 L221.00,109.40 L222.00,115.22 L223.00,115.22 L224.00,109.40 L225.00,100.00 L226.00,90.60 L227.00,84.78 L228.00,84.78 L229.00,90.60 L230.00,100.00 L231.00,109.40 L232.00,115.22 L233.00,115.22 L234.00,109.40 L235.00,100.00 L236.00,90.60 L237.00,84.78 L238.00,84.78 L239.00,90.60 L240.00,100.00 L241.00,109.40 L242.00,115.22 L243.00,115.22" class="pack-coil"/><path id="pack1" d="M271.00,100.00 L272.00,109.40 L273.00,115.22 L274.00,115.22 L275.00,109.40 L276.00,100.00 L277.00,90.60 L278.00,84.78 L279.00,84.78 L280.00,90.60 L281.00,100.00 L282.00,109.40 L283.00,115.22 L284.00,115.22 L285.00,109.40 L286.00,100.00 L287.00,90.60 L288.00,84.78 L289.00,84.78 L290.00,90.60 L291.00,100.00 L292.00,109.40 L293.00,115.22 L294.00,115.22 L295.00,109.40 L296.00,100.00 L297.00,90.60 L298.00,84.78 L299.00,84.78 L300.00,90.60 L301.00,100.00 L302.00,109.40 L303.00,115.22 L304.00,115.22 L305.00,109.40 L306.00,100.00 L307.00,90.60 L308.00,84.78 L309.00,84.78 L310.00,90.60 L311.00,100.00 L312.00,109.40 L313.00,115.22 L314.00,115.22 L315.00,109.40 L316.00,100.00 L317.00,90.60 L318.00,84.78 L319.00,84.78 L320.00,90.60 L321.00,100.00 L322.00,109.40 L323.00,115.22 L324.00,115.22 L325.00,109.40 L326.00,100.00 L327.00,90.60 L328.00,84.78 L329.00,84.78 L330.00,90.60 L331.00,100.00 L332.00,109.40 L333.00,115.22 L334.00,115.22 L335.00,109.40 L336.00,100.00 L337.00,90.60 L338.00,84.78 L339.00,84.78 L340.00,90.60 L341.00,100.00 L342.00,109.40 L343.00,115.22 L344.00,115.22 L345.00,109.40 L346.00,100.00 L347.00,90.60 L348.00,84.78 L349.00,84.78 L350.00,90.60 L351.00,100.00 L352.00,109.40 L353.00,115.22 L354.00,115.22" data-broken="M271.00,100.00 L272.00,109.40 L273.00,115.22 L274.00,115.22 L275.00,109.40 L276.00,100.00 L277.00,90.60 L278.00,84.78 L279.00,84.78 L280.00,90.60 L281.00,100.00 L282.00,109.40 L283.00,115.22 L284.00,115.22 L285.00,109.40 L286.00,100.00 L287.00,90.60 L288.00,84.78 L289.00,84.78 L290.00,90.60 L291.00,100.00 L292.00,109.40 L293.00,115.22 L294.00,115.22 L295.00,109.40 L296.00,100.00 L297.00,90.60 L298.00,84.78 L299.00,84.78 L300.00,90.60 L301.00,100.00 L302.00,109.40 L303.00,115.22 L304.00,115.22 L305.00,109.40 L306.00,100.00 L307.00,90.60 L308.00,84.78 L309.00,84.78 L310.00,90.60 L311.00,100.00 M314.00,115.22 L315.00,109.40 L316.00,100.00 L317.00,90.60 L318.00,84.78 L319.00,84.78 L320.00,90.60 L321.00,100.00 L322.00,109.40 L323.00,115.22 L324.00,115.22 L325.00,109.40 L326.00,100.00 L327.00,90.60 L328.00,84.78 L329.00,84.78 L330.00,90.60 L331.00,100.00 L332.00,109.40 L333.00,115.22 L334.00,115.22 L335.00,109.40 L336.00,100.00 L337.00,90.60 L338.00,84.78 L339.00,84.78 L340.00,90.60 L341.00,100.00 L342.00,109.40 L343.00,115.22 L344.00,115.22 L345.00,109.40 L346.00,100.00 L347.00,90.60 L348.00,84.78 L349.00,84.78 L350.00,90.60 L351.00,100.00 L352.00,109.40 L353.00,115.22 L354.00,115.22" class="pack-coil"/>
+<path d="M149 150h114v38H149z" fill="url(#pack-case)" stroke="#8695a0" stroke-width="1.5"/>
+<path d="M177 147v-7h58v7" stroke="#8e9ba4" fill="none"/>
+<rect x="155" y="156" width="102" height="26" rx="4" fill="#0e1722" stroke="#6d7d88"/>
+<g fill="#d2af6d"><rect x="165" y="166" width="12" height="4" rx="1"/><rect x="189" y="166" width="12" height="4" rx="1"/><rect x="212" y="166" width="12" height="4" rx="1"/><rect x="235" y="166" width="12" height="4" rx="1"/></g>
+</svg><div class="pack-values"><span id="packRead3">R3 · 0.65 Ω</span><span id="packRead2">R2 · 0.45 Ω</span><span id="packRead1">R1 · 0.30 Ω</span></div><p id="packStatus" aria-live="polite"></p></section>
+ <section class="panel" aria-labelledby="fan-title"><div class="heading"><h2 id="fan-title">Blower assembly cutaway</h2><span id="motorStatus" class="component-status"></span></div>
+ 
+<svg class="art" viewBox="0 0 490 253" role="img" aria-label="Blower wheel spinning inside a cutaway molded scroll housing with airflow through the outlet">
+<defs>
+ <linearGradient id="volute" x2=".58" y2="1"><stop stop-color="#596a77"/><stop offset=".31" stop-color="#314350"/><stop offset=".63" stop-color="#1d2d3a"/><stop offset="1" stop-color="#111b26"/></linearGradient>
+ <linearGradient id="bevel" x2=".6" y2="1"><stop stop-color="#97a5af"/><stop offset=".36" stop-color="#566a77"/><stop offset=".69" stop-color="#2a3c49"/><stop offset="1" stop-color="#748994"/></linearGradient>
+ <linearGradient id="blade" x2="1" y2=".4"><stop stop-color="#252f36"/><stop offset=".35" stop-color="#64717a"/><stop offset=".60" stop-color="#b1b5ae"/><stop offset=".76" stop-color="#798387"/><stop offset="1" stop-color="#3a474e"/></linearGradient>
+ <linearGradient id="hub" x2=".7" y2="1"><stop stop-color="#c0cbd1"/><stop offset=".34" stop-color="#758792"/><stop offset=".57" stop-color="#415460"/><stop offset="1" stop-color="#99a9ad"/></linearGradient>
+ <linearGradient id="duct" x2="0" y2="1"><stop stop-color="#101b27"/><stop offset=".60" stop-color="#2c4353"/><stop offset="1" stop-color="#1b2b39"/></linearGradient>
+</defs>
+<path d="M219 20C139 10 77 55 68 123c-9 65 36 111 104 114 47 2 86-14 111-46h127v-66h-94C310 54 260 24 219 20Z" fill="#0a1520" opacity=".78" transform="translate(9 6)"/>
+<path d="M216 15C140 9 77 45 67 117c-12 67 28 114 106 112 52-1 86-16 111-45h126v-67h-94C305 49 266 19 216 15Z" fill="url(#volute)" stroke="#8396a4" stroke-width="3"/>
+<path d="M249 140c25-16 53-21 67-23h94v67H284c-14 15-29 25-45 32Z" fill="url(#duct)" stroke="#617686" stroke-width="2"/>
+<path d="M318 126h83m-111 48h111m-66-31h60" stroke="#72899965" stroke-width="2"/>
+<path d="M93 73 76 57 60 63 55 78l13 21m90 125-8 9 5 11h25l12-15m97-183 18-11 15 10-2 14-17 10" fill="url(#volute)" stroke="#78909c" stroke-width="2.2"/>
+<g fill="#101b25" stroke="#a1b0b8" stroke-width="1.5"><circle cx="68" cy="74" r="5"/><circle cx="166" cy="235" r="5"/><circle cx="309" cy="49" r="5"/></g>
+<circle cx="186" cy="120" r="94" fill="url(#bevel)" stroke="#93a5ad" stroke-width="1.7"/>
+<circle cx="186" cy="120" r="85" fill="#111b22" stroke="#253542" stroke-width="4"/>
+<g transform="translate(186 120)">
+ <g id="wheel">
+  <circle r="78" fill="#1b2a33" stroke="#a6b1b2" stroke-width="2.6"/>
+  <circle r="72.5" fill="#243642" stroke="#516679" stroke-width="1.5"/>
+  <g id="blades"></g>
+  <circle r="72.5" fill="none" stroke="#a8b4b4" stroke-opacity=".70" stroke-width="2.4"/>
+  <circle r="47" fill="none" stroke="#73838b" stroke-width="1"/>
+  <circle r="25" fill="url(#hub)" stroke="#a8b9bf" stroke-width="2"/>
+  <path d="m-8-3 5-7h8l6 6-1 8-6 5h-8l-5-6Z" fill="#cbd3d6" stroke="#536775"/>
+  <circle r="3.5" fill="#2a3b46"/>
+ </g>
+</g>
+<path id="air" d="M312 145h69l-7-6m7 6-7 6m-68 10h91l-7-6m7 6-7 6" fill="none" stroke="#81ddfb" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" opacity="0"/>
+<path d="M410 112h10v77h-10z" fill="url(#bevel)" stroke="#899ba5" stroke-width="1.8"/>
+<path d="M209 219q-3 24-29 25h-12" fill="none" stroke="#101820" stroke-width="6"/>
+<path d="M209 219q-3 24-29 25h-12" fill="none" stroke="#718692" stroke-width="1.2"/>
+</svg><dl class="meters motor-meters"><div><dt>Motor + to chassis</dt><dd><output id="motorPositive">0.0 V</output></dd></div><div><dt>Motor − to chassis</dt><dd><output id="motorNegative">0.0 V</output></dd></div><div><dt>Across motor (+ to −)</dt><dd><output id="motorVolts">0.0 V</output></dd></div><div><dt>Motor current</dt><dd><output id="motorAmps">0.0 A</output></dd></div></dl></section>
 </div>
 <figure class="panel schematic">
-<h2>Wiring diagram</h2>
-<label for="resistorFault">Resistor fault</label>
-<select id="resistorFault"><option value="0">None</option><option value="1">R1 open</option><option value="2">R2 open</option><option value="3">R3 open</option></select>
-<dl class="meters"><div><dt>System voltage (B+ to ground)</dt><dd><output id="systemVolts">12.4 V</output></dd></div><div><dt>Active resistor pack</dt><dd><output id="activeOhms">Open circuit</output></dd></div><div><dt>Total circuit resistance</dt><dd><output id="totalOhms">Open circuit</output></dd></div><div><dt>Voltage across selected pack path</dt><dd><output id="packVolts">—</output></dd></div></dl>
-<div class="diagram-scroll" tabindex="0" aria-label="Scrollable wiring diagram">
-<svg class="diagram" viewBox="0 0 920 310" role="img" aria-label="Fused positive supply through the speed selector and resistor ladder, then through the blower motor to chassis ground">
-<g transform="translate(920 0) scale(-1 1)">
-<text x="100" y="44" class="label" transform="translate(200 0) scale(-1 1)">Chassis ground</text><text x="260" y="44" class="label" transform="translate(520 0) scale(-1 1)">Blower motor</text>
-<path d="M60 78V98m-16 0h32m-25 7h18m-13 7h8" class="wire"/>
-<rect x="724" y="273" width="52" height="22" rx="4" class="symbol"/><circle cx="260" cy="78" r="24" class="symbol"/><text x="260" y="83" class="label" transform="translate(520 0) scale(-1 1)">M</text>
-<path id="supply" class="wire" d="M60 78H236 M284 78H372"/>
-<path id="res1" class="wire" d="M372 78h10l6 -11 10 22 10 -22 10 22 10 -22 10 22 6 -11h28"/>
-<path id="res2" class="wire" d="M472 78h10l6 -11 10 22 10 -22 10 22 10 -22 10 22 6 -11h28"/>
-<path id="res3" class="wire" d="M572 78h10l6 -11 10 22 10 -22 10 22 10 -22 10 22 6 -11h28"/>
-<text x="420" y="28" class="label" transform="translate(840 0) scale(-1 1)">R1</text><text x="420" y="49" id="ohms1" class="label small" transform="translate(840 0) scale(-1 1)"></text><text x="520" y="28" class="label" transform="translate(1040 0) scale(-1 1)">R2</text><text x="520" y="49" id="ohms2" class="label small" transform="translate(1040 0) scale(-1 1)"></text><text x="620" y="28" class="label" transform="translate(1240 0) scale(-1 1)">R3</text><text x="620" y="49" id="ohms3" class="label small" transform="translate(1240 0) scale(-1 1)"></text>
-<path id="tap4" class="wire" d="M372 78V179"/><path id="tap3" class="wire" d="M472 78V179"/>
-<path id="tap2" class="wire" d="M572 78V179"/><path id="tap1" class="wire" d="M672 78V179"/>
-<g class="node"><circle cx="372" cy="78" r="5"/><circle cx="472" cy="78" r="5"/><circle cx="572" cy="78" r="5"/><circle cx="672" cy="78" r="5"/><circle cx="372" cy="179" r="5"/><circle cx="472" cy="179" r="5"/><circle cx="572" cy="179" r="5"/><circle cx="672" cy="179" r="5"/><circle cx="772" cy="179" r="5"/><circle cx="572" cy="246" r="5"/></g>
-<text x="372" y="163" class="label small" transform="translate(744 0) scale(-1 1)">High</text><text x="472" y="163" class="label small" transform="translate(944 0) scale(-1 1)">Med 2</text><text x="572" y="163" class="label small" transform="translate(1144 0) scale(-1 1)">Med 1</text><text x="672" y="163" class="label small" transform="translate(1344 0) scale(-1 1)">Low</text><text x="772" y="163" class="label small" transform="translate(1544 0) scale(-1 1)">Off</text>
-<path id="selector" class="wire" d="M772 179L572 246"/><path id="feed" class="wire" d="M572 246V284H860"/>
-<text x="706" y="245" class="label" transform="translate(1412 0) scale(-1 1)">Speed switch</text><text x="750" y="264" class="label small" transform="translate(1500 0) scale(-1 1)">Fuse</text><text x="860" y="264" class="label" transform="translate(1720 0) scale(-1 1)">B+</text><circle cx="860" cy="284" r="5" class="node"/>
-<path id="currentPath" fill="none" stroke="none" d="M60 78H372V179L572 246V284H860"/><g id="dots"></g>
-</g>
-</svg>
-</div>
-<figcaption><span class="legend">Gold shows conventional current direction from B+ to ground.</span> This teaching example uses a 12.4 V supply, a power-side speed switch, and a 1.00 Ω effective running motor load. The values are illustrative. The fused supply stays at 12.4 V. The resistor pack drops voltage before the motor, and motor − is connected to chassis ground.</figcaption>
-<p id="description" aria-live="polite">Off opens the supply path. The motor stops because the circuit is incomplete.</p>
+ <div class="heading"><h2>Wiring diagram</h2><div class="key"><span class="current">Current path</span><span>Inactive path</span><span class="failure">Open resistor</span></div></div>
+ <div class="diagram-scroll" tabindex="0" aria-label="Scrollable wiring diagram">
+<svg class="diagram" viewBox="0 0 1120 365" role="img" aria-labelledby="wiringTitle wiringDesc">
+<title id="wiringTitle">Power-side blower wiring diagram</title>
+<desc id="wiringDesc">Current flows from fused battery positive through one speed-switch contact. Low uses all three resistors, medium speeds use fewer, and high bypasses them. The blower returns to chassis ground.</desc>
+<defs><pattern id="wiring-grid" width="22" height="22" patternUnits="userSpaceOnUse"><path d="M22 0H0v22" fill="none" stroke="#4a637b" stroke-opacity=".16"/></pattern></defs>
+<rect width="1120" height="365" fill="url(#wiring-grid)"/>
+<rect x="163" y="155" width="129" height="190" rx="10" fill="#182a3d" stroke="#49627a"/>
+<rect x="327" y="43" width="425" height="93" rx="10" fill="#192a3c" stroke="#49627a"/>
+<text x="539" y="31" class="label">Resistor pack</text>
+<text x="228" y="145" class="label">Speed switch</text>
+<text x="51" y="258" class="label">B+ · 12.4 V</text>
+<text x="113" y="309" class="sub">Fuse</text>
+<path id="feed" class="wire" d="M50 284H92q6 -11 13 0t13 0 13 0H177"/>
+<rect x="86" y="271" width="52" height="27" rx="4" fill="none" stroke="#647d93" stroke-width="1.4"/>
+<circle cx="50" cy="284" r="5" fill="#f4c980"/>
+<path class="wire" d="M177 196V328 M177 196H238 M177 240H238 M177 284H238 M177 328H238"/>
+<path id="selectedFeed" class="wire" d=""/>
+<path id="contact1" class="wire" d="M238 196l26 -11"/><path id="tap1" class="wire" d="M268 196H345V106"/><circle id="tapNode1" class="node" cx="345" cy="106" r="4"/><circle class="node" cx="238" cy="196" r="3.4"/><circle class="node" cx="268" cy="196" r="3.4"/><text x="205" y="185" class="sub">Low</text><path id="contact2" class="wire" d="M238 240l26 -11"/><path id="tap2" class="wire" d="M268 240H475V106"/><circle id="tapNode2" class="node" cx="475" cy="106" r="4"/><circle class="node" cx="238" cy="240" r="3.4"/><circle class="node" cx="268" cy="240" r="3.4"/><text x="205" y="229" class="sub">Med 1</text><path id="contact3" class="wire" d="M238 284l26 -11"/><path id="tap3" class="wire" d="M268 284H605V106"/><circle id="tapNode3" class="node" cx="605" cy="106" r="4"/><circle class="node" cx="238" cy="284" r="3.4"/><circle class="node" cx="268" cy="284" r="3.4"/><text x="205" y="273" class="sub">Med 2</text><path id="contact4" class="wire" d="M238 328l26 -11"/><path id="tap4" class="wire" d="M268 328H735V106"/><circle id="tapNode4" class="node" cx="735" cy="106" r="4"/><circle class="node" cx="238" cy="328" r="3.4"/><circle class="node" cx="268" cy="328" r="3.4"/><text x="205" y="317" class="sub">High</text>
+<path id="res3" class="wire" d="M345 106h25l8 -11 11 22 11 -22 11 22 11 -22 11 22 11 -22 8 11h23" data-broken="M345 106h25l8 -11 11 22 11 -22 7 14 M418 102l4 -7 11 22 11 -22 8 11h23"/><text x="410" y="70" class="label">R3</text><text x="410" y="89" class="sub" id="ohms3"></text><path id="res2" class="wire" d="M475 106h25l8 -11 11 22 11 -22 11 22 11 -22 11 22 11 -22 8 11h23" data-broken="M475 106h25l8 -11 11 22 11 -22 7 14 M548 102l4 -7 11 22 11 -22 8 11h23"/><text x="540" y="70" class="label">R2</text><text x="540" y="89" class="sub" id="ohms2"></text><path id="res1" class="wire" d="M605 106h25l8 -11 11 22 11 -22 11 22 11 -22 11 22 11 -22 8 11h23" data-broken="M605 106h25l8 -11 11 22 11 -22 7 14 M678 102l4 -7 11 22 11 -22 8 11h23"/><text x="670" y="70" class="label">R1</text><text x="670" y="89" class="sub" id="ohms1"></text>
+<path id="supply" class="wire" d="M735 106H862 M922 106H1013v39 m-17 0h34m-28 7h22m-17 7h12"/>
+<text x="892" y="50" class="label">Blower motor</text>
+<circle cx="892" cy="106" r="30" fill="#182b3e" stroke="#98adbe" stroke-width="2"/>
+<text x="892" y="112" class="label">M</text>
+<text x="845" y="92" class="sub">+</text><text x="941" y="92" class="sub">−</text>
+<text x="1013" y="184" class="label">Chassis ground</text>
+<path id="currentPath" d="M0 0" fill="none" stroke="none"/>
+<g id="dots"></g>
+</svg></div>
+ <dl class="meters"><div><dt>System voltage (B+ to ground)</dt><dd><output id="systemVolts">12.4 V</output></dd></div><div><dt>Active resistor pack</dt><dd><output id="activeOhms">Open circuit</output></dd></div><div><dt>Total circuit resistance</dt><dd><output id="totalOhms">Open circuit</output></dd></div><div><dt>Voltage across selected pack path</dt><dd><output id="packVolts">—</output></dd></div></dl>
+ <p id="description" aria-live="polite"></p>
+ <figcaption>Teaching model with a 12.4 V supply, a power-side speed switch, and a 1.00 Ω effective running motor load. The illustrated component values and wiring are generic.</figcaption>
 </figure>
 </main>
 <script>
@@ -72,11 +152,11 @@
 const get = id => document.getElementById(id);
 const ns = 'http://www.w3.org/2000/svg';
 const settings = [
-  {name:'Off', resistors:0, tap:772, rate:0, note:'Off opens the supply path. The motor stops because the circuit is incomplete.'},
-  {name:'Low', resistors:3, tap:672, rate:110, note:'Low routes current through R1, R2 and R3. The pack drops the most voltage, leaving the least across the motor.'},
-  {name:'Med 1', resistors:2, tap:572, rate:190, note:'Med 1 routes current through R1 and R2. The motor receives more voltage than on Low.'},
-  {name:'Med 2', resistors:1, tap:472, rate:285, note:'Med 2 uses only R1. With less voltage dropped across the pack, the motor spins faster.'},
-  {name:'High', resistors:0, tap:372, rate:400, note:'High connects the motor to the fused supply, bypassing all three resistors. The motor receives nearly full supply voltage.'}
+  {name:'Off', resistors:0, rate:0, note:'Off opens the supply path. The motor stops because the circuit is incomplete.'},
+  {name:'Low', resistors:3, rate:110, note:'Low routes current through R1, R2 and R3. The pack drops the most voltage, leaving the least across the motor.'},
+  {name:'Med 1', resistors:2, rate:190, note:'Med 1 routes current through R1 and R2. The motor receives more voltage than on Low.'},
+  {name:'Med 2', resistors:1, rate:285, note:'Med 2 uses only R1. With less voltage dropped across the pack, the motor spins faster.'},
+  {name:'High', resistors:0, rate:400, note:'High connects the motor to the fused supply, bypassing all three resistors. The motor receives nearly full supply voltage.'}
 ];
 const systemVoltage = 12.4;
 const motorLoad = 1.00;
@@ -84,9 +164,15 @@ const resistorOhms = [0.30, 0.45, 0.65];
 resistorOhms.forEach((ohms,i)=>get('ohms'+(i+1)).textContent=ohms.toFixed(2)+' Ω');
 get('systemVolts').textContent=systemVoltage.toFixed(1)+' V';
 get('motorNegative').textContent='0.0 V';
-const buttons = [...document.querySelectorAll('button')];
+const buttons = [...document.querySelectorAll('.buttons button')];
 const ladder = [get('res1'), get('res2'), get('res3')];
 const pack = [get('pack1'), get('pack2'), get('pack3')];
+const taps = [
+  {x:345,y:196}, {x:475,y:240}, {x:605,y:284}, {x:735,y:328}
+];
+const normalCoils = new Map([...ladder, ...pack].map(section => [section, section.getAttribute('d')]));
+const supplyTrace = 'M50 284H92q6 -11 13 0t13 0 13 0H177';
+
 function add(tag, attributes, parent){
   const el = document.createElementNS(ns, tag);
   for(const [name,value] of Object.entries(attributes)) el.setAttribute(name,value);
@@ -94,14 +180,14 @@ function add(tag, attributes, parent){
   return el;
 }
 for(let i=0;i<24;i++){
-  add('path',{d:'M-5 -26Q-22 -45 -12 -64L-5 -67Q-13 -47 4 -29Z',fill:'#8ca9b8',transform:'rotate('+(15*i)+')'},get('blades'));
+  add('path',{d:'M-4 -49Q0 -64 11 -72L18 -70Q7 -63 1 -49Z',fill:'url(#blade)',stroke:'#374952','stroke-width':'.7',transform:'rotate('+(15*i)+')'},get('blades'));
 }
 const dots = Array.from({length:19},()=>add('circle',{r:3.4,class:'flow'},get('dots')));
 const path = get('currentPath');
 let selection=0, actualRate=0, pathLength=0, distance=0, wheelAngle=0, last=0;
 function select(index){
   selection=index;
-  const {name,resistors,tap,rate,note}=settings[index];
+  const {name,resistors,rate,note}=settings[index];
   const openResistor=Number(get('resistorFault').value);
   const blocked=openResistor>0&&openResistor<=resistors;
   const running=rate>0&&!blocked;
@@ -118,26 +204,43 @@ function select(index){
   get('packVolts').textContent=running?(current*seriesOhms).toFixed(2)+' V':blocked?systemVoltage.toFixed(2)+' V':'—';
   buttons.forEach((button,i)=>button.setAttribute('aria-pressed',String(index===i)));
   get('pointer').style.transform='rotate('+(-120+60*index)+'deg)';
-  get('speedStatus').textContent=name+' selected';
   get('packStatus').textContent=blocked?'R'+openResistor+' is open in the selected path':resistors?resistors+' resistor'+(resistors===1?'':'s')+' in series':running?'Resistor pack bypassed':'No current through the resistor pack';
   get('motorStatus').textContent=running?name+' speed':'Motor stopped';
   get('description').textContent=blocked
     ? 'R'+openResistor+' opens the selected speed path. Current stops and the full supply voltage appears across the open resistor in this ideal circuit.'
     : note+(openResistor&&rate>0?' This speed path bypasses the open resistor.':'');
-  get('selector').setAttribute('d','M'+tap+' 179L572 246');
-  for(const id of ['supply','selector','feed']) get(id).classList.toggle('live',running);
-  ladder.forEach((wire,i)=>{
-    const failed=openResistor===i+1;
-    for(const section of [wire,pack[i]]){
-      section.classList.toggle('live',running&&i<resistors);
-      section.classList.toggle('fault',failed);
+  for (const id of ['supply', 'feed', 'selectedFeed']) get(id).classList.toggle('live', running);
+  ladder.forEach((wire, i) => {
+    const failed = openResistor === i + 1;
+    for (const section of [wire, pack[i]]) {
+      section.classList.toggle('live', running && i < resistors);
+      section.classList.toggle('fault', failed);
+      section.setAttribute('d', failed ? section.dataset.broken : normalCoils.get(section));
     }
-    get('ohms'+(i+1)).textContent=failed?'OPEN':resistorOhms[i].toFixed(2)+' Ω';
+    const reading = failed ? 'OPEN' : resistorOhms[i].toFixed(2) + ' Ω';
+    get('ohms' + (i + 1)).textContent = reading;
+    get('ohms' + (i + 1)).classList.toggle('fault-label', failed);
+    get('packRead' + (i + 1)).textContent = 'R' + (i + 1) + ' · ' + reading;
+    get('packRead' + (i + 1)).classList.toggle('fault-readout', failed);
   });
-  for(let i=1;i<=4;i++) get('tap'+i).classList.toggle('live',running&&index===i);
-  const coilPaths=ladder.slice(0,resistors).map(wire=>wire.getAttribute('d').replace(/^M\d+ 78/,'')).join(' ');
-  path.setAttribute('d','M60 112V78H372 '+coilPaths+' V179L572 246V284H860');
-  pathLength=path.getTotalLength();
+  taps.forEach(({y}, i) => {
+    const picked = index === i + 1;
+    const contact = get('contact' + (i + 1));
+    contact.setAttribute('d', picked ? 'M238 ' + y + 'H268' : 'M238 ' + y + 'l26 -11');
+    contact.classList.toggle('live', picked && running);
+    get('tap' + (i + 1)).classList.toggle('live', picked && running);
+    get('tapNode' + (i + 1)).classList.toggle('live', picked && running);
+  });
+  if (rate > 0) {
+    const {x, y} = taps[index - 1];
+    get('selectedFeed').setAttribute('d', 'M177 284V' + y + 'H238');
+    const coilPaths = ladder.slice(0, resistors).reverse()
+      .map(wire => normalCoils.get(wire).replace(/^M\d+ 106/, '')).join(' ');
+    path.setAttribute('d', supplyTrace + 'V' + y + 'H' + x + 'V106 ' + coilPaths + ' H1013V145');
+    pathLength = path.getTotalLength();
+  } else {
+    get('selectedFeed').setAttribute('d', '');
+  }
   get('air').setAttribute('opacity',running?0.2+0.2*index:0);
   dots.forEach(dot=>dot.style.visibility=running?'visible':'hidden');
 }
@@ -155,7 +258,7 @@ function animate(now){
     }
     get('wheel').setAttribute('transform','rotate('+wheelAngle+')');
     dots.forEach((dot,i)=>{
-      const point=path.getPointAtLength(pathLength-(distance+i*pathLength/dots.length)%pathLength);
+      const point=path.getPointAtLength((distance+i*pathLength/dots.length)%pathLength);
       dot.setAttribute('cx',point.x);
       dot.setAttribute('cy',point.y);
     });
