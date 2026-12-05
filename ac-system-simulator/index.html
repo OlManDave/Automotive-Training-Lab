@@ -34,10 +34,11 @@ for(const [key,label] of Object.entries({lpLiquid:'Low-pressure liquid',lpGas:'L
  legend.append(item);
 }
 let valveOpening=.55;
+let hblockOpening=.35, hblockSuperheat=5, hblockLoad=.35;
 const livePressures=[null,null,null];
 function createSystem(txv,electronic=false){
 const root=document.querySelector('#system-template').content.firstElementChild.cloneNode(true);
-root.querySelector('h2').textContent=electronic?'Electronic expansion valve (EEV)':txv?'Thermostatic expansion valve (TXV)':'Fixed orifice tube';
+root.querySelector('h2').textContent=electronic?'Electronic expansion valve (EEV)':txv?'H-block expansion valve (TXV)':'Fixed orifice tube';
 document.querySelector('#systems').append(root);
 const part=name=>root.querySelector('[data-role="'+name+'"]');
 const components=[
@@ -48,7 +49,7 @@ const components=[
  ['Accumulator / drier','Catches leftover liquid and removes moisture. Vapour returns to the compressor.',[390,316,199,118]]
 ];
 if(txv){
- components[2]=['TXV','Opens or closes to adjust how much refrigerant enters the evaporator. The pressure drops across the valve, turning some liquid into vapour.',[745,76,162,78]];
+ components[2]=['H-block TXV','The block senses temperature and pressure in the vapour returning from the evaporator. It adjusts liquid flow into the evaporator to maintain outlet superheat.',[745,76,162,104]];
  components[4]=['Receiver-drier','Stores and filters liquid refrigerant, removes moisture, and feeds liquid to the TXV.',[635,193,222,80]];
 }
 const ecvIndex=2;
@@ -59,6 +60,11 @@ if(electronic){
  control.innerHTML='Commanded EEV opening <select><option value=".2">20% open</option><option selected value=".55">55% open</option><option value=".9">90% open</option></select>';
  root.querySelector('h2').after(control);
  control.querySelector('select').onchange=e=>{valveOpening=Number(e.target.value);render();if(!zoom.hidden)drawCut();};
+}
+if(txv&&!electronic){
+ components[2][2]=[828,184,121,139];
+ components[3][2]=[965,246,176,147];
+ components[4][2]=[651,65,120,129];
 }
 const canvas=part('diagram'), ctx=canvas.getContext('2d');
 const segments=[];
@@ -72,6 +78,14 @@ function add(points,base,mix){
  });
  segments.push({points,edges,distance,base,mix});
 }
+if(txv&&!electronic){
+ add([[105,190],[105,112],[310,112],[603,112]],'hpGas');
+ add([[603,112],[603,138],[310,138],[310,163],[603,163]],'hpLiquid','hpGas');
+ add([[603,163],[679,163],[679,109],[744,109],[744,163],[800,163],[800,225],[885,225]],'hpLiquid');
+ add([[885,225],[1100,225],[1100,280],[990,280],[990,310],[1100,310]],'lpLiquid','lpGas');
+ add([[1100,310],[1100,340],[990,340],[990,370],[940,370],[940,300],[885,300]],'lpGas');
+ add([[885,300],[700,300],[700,398],[226,398],[226,277],[105,277]],'lpGas');
+}else{
 add([[105,190],[105,112],[310,112],[603,112]],'hpGas');
 add([[603,112],[603,138],[310,138],[310,163],[603,163]],'hpLiquid','hpGas');
 if(txv){
@@ -82,8 +96,9 @@ if(txv){
 add([[825,112],[984,112],[984,281],[1090,281],[1090,308],[799,308],[799,334],[1090,334]],'lpLiquid','lpGas');
 add([[1090,334],[1090,361],[799,361],[799,372],[561,372]],'lpGas');
 if(txv){
- add([[561,372],[381,372],[381,398],[226,398],[226,277],[105,277]],'lpGas');
+ add(!electronic?[[561,372],[930,372],[930,155],[892,155],[700,155],[700,398],[226,398],[226,277],[105,277]]:[[561,372],[381,372],[381,398],[226,398],[226,277],[105,277]],'lpGas');
 }else add([[561,372],[516,372],[516,386],[470,386],[470,405],[438,405],[438,372],[381,372],[381,398],[226,398],[226,277],[105,277]],'lpGas');
+}
 const ports=[
  {name:'High-side port',text:'Connect a gauge here to read high-side pressure. This port is on the compressor discharge line.',bounds:[183,117,101,49],x:234,y:112,end:147,colour:'hpGas',cap:'H'},
  {name:'Low-side port',text:'Connect a gauge here to read low-side pressure. This port is on the suction line returning to the compressor.',bounds:[262,338,101,49],x:313,y:398,end:356,colour:'lpGas',cap:'L'}
@@ -136,7 +151,7 @@ function core(x,y,w,h){
 function fittings(x,y){
  box(x-9,y-9,18,18,metal(x-9,y-9,18,18),'#d0d9de');
 }
-let selected=0,phase=0;
+let selected=0,phase=0, lowSideFlowPhase=0;
 let thermal=null;
 let circulating=false, clutchEngaged=false, pulleyPhase=0, shaftPhase=0, clutchStatus='Compressor off';
 function renderThermal(){
@@ -214,7 +229,55 @@ function drawHeatExchanger(){
  text(evap?'Boiling: temperature stays constant while liquid and vapour coexist.':'Condensing: temperature stays constant while vapour and liquid coexist.',28,325,'#edf3fa',17);
  text(ok?(thermal.held?'Last running example — clutch off or readings settling.':'Approximate normal operating values; phase illustration not to scale.'):'Waiting for normal operating readings; schematic remains visible.',28,355,'#a8c4d6',14);
 }
+function drawHLayout(){
+ ctx.clearRect(0,0,1160,480);ctx.lineJoin='round';ctx.lineCap='round';
+ ctx.fillStyle='#18242d';ctx.fillRect(0,0,1160,480);
+ components.forEach(([, ,bounds],i)=>box(...bounds,'#243541',i===selected?'#a1deff':'#526775'));
+ core(294,100,326,78);core(978,273,135,106);
+ box(39,167,128,125,metal(39,167,128,125),'#afc0cb');
+ box(670,95,84,80,metal(670,95,84,80),'#afc0cb');
+ box(844,212,88,101,metal(844,212,88,101),'#afc0cb');
+ for(const segment of segments){
+  stroke(segment.points,'#9aabb5',13);stroke(segment.points,colours[segment.base],9);
+  if(segment.mix)stroke(segment.points,colours[segment.mix],6,[6,9]);
+ }
+ circle(885,225,9,'#354451','#e8eef2');
+ circle(105,234,44,metal(62,191,86,86),'#bdccd6');circle(105,234,38,'#19262f','#4c6371');
+ for(let i=0;i<6;i++){
+  const a=i*Math.PI/3+shaftPhase;
+  stroke([[105+13*Math.cos(a),234+13*Math.sin(a)],[105+31*Math.cos(a),234+31*Math.sin(a)]],'#879da9',7);
+ }
+ label('Compressor',46,310);label(clutchEngaged?'CLUTCH ON':'CLUTCH OFF',45,335,clutchEngaged?'#9ee7ae':'#a8c4d6',12);
+ label(clutchStatus,45,355,'#cbd8e3',11);
+ label('Condenser',302,90);label('Heat to outside air ↑',438,90,'#ffc6ad',14);
+ label('Receiver-drier',660,86,'#e8f2fb',14);label('H-block',847,204);
+ label('Evaporator',979,266,'#e8f2fb',15);
+ label('Liquid supply →',777,150,'#ffb3b9',14);
+ label('→ Mixture',962,210,'#a5e3ff',14);
+ label('← Vapour return',722,287,'#a5e3ff',14);
+ label('Suction line',340,424,'#a5e3ff',13);
+ label('Heat from cabin air ↓',964,424,'#b4e6ff',13);
+ for(const {name,bounds,x,y,end,colour,cap} of ports){
+  stroke([[x,y],[x,end]],'#9aabb5',10);stroke([[x,y],[x,end]],colours[colour],6);
+  box(x-9,end-6,18,13,metal(x-9,end-6,18,13),'#d0d9de');
+  label(cap,x-4,end+4,'#111c24',11);label(name,bounds[0]+7,cap==='H'?162:351,colours[colour],12);
+ }
+ if(circulating)for(let p=phase%55;p<total;p+=55){
+  const i=segments.findIndex((s,j)=>p<offsets[j]+s.distance),s=segments[i],local=p-offsets[i];
+  const e=s.edges.find(e=>local<e.start+e.length),t=(local-e.start)/e.length;
+  ctx.save();ctx.translate(e.sx+(e.x-e.sx)*t,e.sy+(e.y-e.sy)*t);ctx.rotate(Math.atan2(e.y-e.sy,e.x-e.sx));
+  stroke([[-3,-3],[2,0],[-3,3]],'#fff',2);ctx.restore();
+ }
+ const live=livePressures[1];if(live){
+  for(const [x,y,p,color,px,py] of [[145,52,live[1],'#ff9d9d',180,112],[690,25,live[1],'#ff9d9d',710,109],[1006,158,live[0],'#82dbff',1040,225],[468,425,live[0],'#82dbff',515,398]]){
+   stroke([[x+45,y+28],[px,py]],color,1.5);box(x,y,90,28,'#101b24',color);label(Math.round(p)+' psig',x+8,y+19,'#f3f8fc',15);
+  }
+ }
+ label('Gas → liquid',350,55,'#ffc5c5',18);label('Liquid → gas',981,451,'#a5e3ff',17);
+}
 function render(){
+ if(txv&&!electronic){drawHLayout();return;}
+
  ctx.clearRect(0,0,1160,480);ctx.lineJoin='round';ctx.lineCap='round';
  ctx.fillStyle='#18242d';ctx.fillRect(0,0,1160,480);
  for(let x=20;x<1160;x+=20)for(let y=20;y<480;y+=20){ctx.fillStyle='#293943';ctx.fillRect(x,y,1.5,1.5);}
@@ -237,7 +300,7 @@ function render(){
  box(448,390,70,29,'#554c41','#aa9275');
  for(let x=454;x<=512;x+=6)for(let y=395;y<=414;y+=5)circle(x,y,1.5,'#d8ba89','#b39269');
  }
- box(760,101,132,23,metal(760,101,132,23),'#9aaebc');
+ box(760,101,132,txv&&!electronic?66:23,metal(760,101,132,66),'#9aaebc');
  for(const x of (txv?[105,660,772,880,984,226]:[105,660,772,880,984,561,408,226])){
   const y={105:183,660:163,772:112,880:112,984:238,561:372,408:372,226:277}[x];
   fittings(x,y);
@@ -249,7 +312,7 @@ function render(){
  }
  label('Condenser',302,90);label('Heat to outside air ↑',438,90,'#ffc6ad',14);
  label('Evaporator',786,271);label('Heat from cabin air ↓',946,271,'#b4e6ff',14);
- label('Compressor',47,309);label(electronic?'EEV':txv?'TXV':'Orifice tube',763,100);label('Pressure drop',757,139,'#cbd8e3',13);
+ label('Compressor',47,309);label(electronic?'EEV':txv?'H-block':'Orifice tube',763,100);label('Pressure drop',757,139,'#cbd8e3',13);
  if(txv){
   circle(825,112,9,'#354451','#e8eef2');
   stroke([[820,106],[825,112],[820,118]],'#f1f6fb',2);
@@ -310,7 +373,13 @@ const zoom=part('zoom'),heat=part('heat');
 const cut=part('cut').getContext('2d');
 function refreshCut(){
  const valve=electronic&&selected===ecvIndex;
- zoom.hidden=![1,2,3].includes(selected);
+ zoom.hidden=![1,2,3,4].includes(selected);
+ if(selected===4){
+  part('loadControl').hidden=true;
+  part('zoomTitle').textContent=txv?'Inside the receiver-drier — liquid supply':'Inside the accumulator — vapour return';
+  part('zoomText').textContent=txv?'Liquid from the condenser collects in the receiver. The pickup reaches into the liquid reservoir, supplying liquid to the expansion valve. Vapour stays above the liquid. The desiccant absorbs moisture and the filter catches debris.':'The inlet baffle separates incoming droplets from vapour. Liquid collects at the bottom while vapour enters the raised return-tube opening. A small screened bleed returns oil and a controlled amount of refrigerant to the suction stream. Desiccant absorbs moisture.';
+  drawStorage();return;
+ }
  if(selected===1||selected===3){
   part('loadControl').hidden=true;
   part('zoomTitle').textContent=selected===3?'Inside the evaporator — heat absorption':'Inside the condenser — heat rejection';
@@ -326,14 +395,78 @@ function refreshCut(){
   drawCut();return;
  }
  part('loadControl').hidden=!txv;
- part('zoomTitle').textContent=txv?'Inside a thermostatic expansion valve':'Inside a fixed orifice tube';
+ part('zoomTitle').textContent=txv?'Inside the four-port H-block TXV':'Inside a fixed orifice tube';
  const high=heat.value==='high';
  part('zoomText').textContent=txv
- ?(high?'A warmer sensing bulb raises pressure above the diaphragm. The diaphragm pushes the needle farther off its seat, admitting more refrigerant.':'A cooler sensing bulb lowers pressure above the diaphragm. The spring and evaporator pressure move the needle closer to its seat, reducing flow.')+' This example uses an external sensing bulb on the evaporator outlet.'
+ ?(high?'Warmer return vapour warms the internal sensing element. The diaphragm moves the pin to open the metering valve farther.':'Cooler return vapour reduces sensing pressure. Evaporator pressure and spring force move the metering valve toward its seat.')+' The upper passage carries vapour back to the compressor. The lower passage meters liquid into the evaporator. These refrigerant passages stay separate.'
  :'The inlet screen catches debris. Liquid then passes through a narrow tube of fixed diameter. Pressure falls and some liquid flashes into vapour at the outlet.';
  drawCut();
 }
+function drawStorage(){
+ const height=470;
+ if(part('cut').height!==height)part('cut').height=height;
+ const g=cut,liquid=txv?colours.hpLiquid:colours.lpLiquid,gas=txv?colours.hpGas:colours.lpGas;
+ g.clearRect(0,0,960,height);g.lineCap='round';g.lineJoin='round';
+ const rect=(x,y,w,h,c)=>{g.fillStyle=c;g.fillRect(x,y,w,h);};
+ const text=(v,x,y,c='#edf3fa',size=16)=>{g.font='600 '+size+'px system-ui';g.fillStyle=c;g.fillText(v,x,y);};
+ const line=(pts,c,w=2)=>{g.beginPath();pts.forEach(([x,y],i)=>i?g.lineTo(x,y):g.moveTo(x,y));g.strokeStyle=c;g.lineWidth=w;g.stroke();};
+ function flow(points,color,spacing=32){
+  line(points,color,7);
+  if(!circulating)return;
+  let offset=0;
+  for(let i=1;i<points.length;i++){
+   const [x,y]=points[i-1],[endX,endY]=points[i],length=Math.hypot(endX-x,endY-y);
+   for(let p=((phase-offset)%spacing+spacing)%spacing;p<length;p+=spacing){
+    const t=p/length,a=Math.atan2(endY-y,endX-x),cx=x+(endX-x)*t,cy=y+(endY-y)*t;
+    g.save();g.translate(cx,cy);g.rotate(a);line([[-4,-4],[1,0],[-4,4]],'#ffffff',2);g.restore();
+   }
+   offset+=length;
+  }
+ }
+ g.beginPath();g.roundRect(300,62,300,350,34);g.fillStyle='#8f9fa9';g.fill();
+ g.beginPath();g.roundRect(312,74,276,326,26);g.fillStyle='#203340';g.fill();
+ rect(312,txv?250:300,276,txv?150:100,liquid);
+ for(let i=0;i<20;i++){
+  const x=325+(i*47+(circulating?phase*.1:0))%245,y=102+(i*31)%125;
+  g.fillStyle=gas;g.beginPath();g.arc(x,y,3,0,2*Math.PI);g.fill();
+ }
+ // Two top connections; outlet reaches the correct phase inside the vessel.
+ line([[90,40],[352,40],[352,135]],'#aebdc7',24);
+ flow([[90,40],[352,40],[352,135]],txv?liquid:gas);
+ line([[510,110],[510,40],[865,40]],'#aebdc7',24);
+ if(txv){
+  line([[510,110],[510,345]],'#aebdc7',24);
+  flow([[352,135],[352,315],[412,315]],liquid);
+  rect(403,288,63,61,'#927a51');
+  for(let x=411;x<459;x+=10)for(let y=296;y<344;y+=10){g.fillStyle='#dac58c';g.beginPath();g.arc(x,y,2,0,2*Math.PI);g.fill();}
+  line([[467,345],[532,345]],'#e3e8eb',4);
+  flow([[475,345],[510,345],[510,40],[865,40]],liquid);
+  text('Liquid pickup + filter',649,338);line([[636,334],[530,345]],'#d8e4eb');
+  text('Desiccant / filter cartridge',36,357);line([[265,350],[403,322]],'#dac58c');
+ }else{
+  line([[325,151],[390,174]],'#b5c2ca',9);
+  // A raised intake opening, U bend, and a small oil bleed near the bottom.
+  line([[440,180],[440,355],[510,355],[510,110]],'#aebdc7',24);
+  flow([[440,180],[440,355],[510,355],[510,40],[865,40]],gas);
+  for(let y=201+(circulating?phase%29:0);y<299;y+=29){g.fillStyle=liquid;g.beginPath();g.arc(350,y,4,0,2*Math.PI);g.fill();}
+  rect(349,328,53,49,'#927a51');
+  for(let x=355;x<398;x+=10)for(let y=334;y<373;y+=9){g.fillStyle='#dac58c';g.beginPath();g.arc(x,y,2,0,2*Math.PI);g.fill();}
+  rect(491,357,19,5,'#d9bb76');line([[477,372],[504,372]],'#d4dfe5',2);
+  if(circulating)flow([[476,380],[499,360]],'#d9bb76',18);
+  text('Raised vapour intake',641,179);line([[630,175],[445,180]],'#a7dcf1');
+  text('Screened oil-return bleed',629,380);line([[622,375],[509,359]],'#d9bb76');
+  text('Inlet baffle',109,195);line([[222,191],[349,161]],'#d8e4eb');
+  text('Desiccant bag',73,355);line([[207,351],[350,350]],'#dac58c');
+ }
+ text(txv?'Liquid from condenser →':'Mixture from evaporator →',79,20,txv?'#ffc4c4':'#abe2ff');
+ text(txv?'→ Liquid to expansion valve':'→ Vapour to compressor',622,20,txv?'#ffc4c4':'#abe2ff');
+ text('Vapour space',634,241,gas);line([[626,236],[569,215]],gas);
+ text('Liquid reservoir',634,286,txv?'#ffc4c4':'#abe2ff');line([[627,285],[570,txv?284:321]],liquid);
+ text(txv?'High-pressure side • liquid leaves through the submerged pickup':'Low-pressure side • bulk liquid stays in the reservoir',156,444,txv?'#ffc4c4':'#abe2ff',17);
+ text('Representative cutaway. Internal construction varies by design.',236,467,'#a8c4d6',13);
+}
 function drawCut(){
+ if(selected===4){drawStorage();return;}
  if(selected===1||selected===3){drawHeatExchanger();return;}
  const high=heat.value==='high';
  const rect=(x,y,w,h,c)=>{cut.fillStyle=c;cut.fillRect(x,y,w,h);};
@@ -389,6 +522,58 @@ function drawCut(){
   label('Opening '+Math.round(valveOpening*100)+'%',697,422);
   return;
  }
+ if(txv){
+  part('cut').height=460;
+  const travel=20*hblockOpening;
+  const diaphragmY=98+travel;
+  const seatedBallY=278+Math.sqrt(18*18-12*12);
+  const ballY=seatedBallY+travel;
+  const pinEnd=ballY-18;
+  rect(320,49,270,347,'#b5c1c7');rect(345,34,220,27,'#7a8993');
+  rect(350,64,210,55,'#304550');
+  path([[351,94],[401,98],[455,diaphragmY],[510,98],[559,94]],'#e2c17b',6);
+  rect(80,143,800,42,colours.lpGas);
+  rect(431,124,48,75,'#d7bd78');
+  // Inlet above the seat, outlet chamber below. The only connection is the seat bore.
+  rect(80,229,375,41,colours.hpLiquid);
+  rect(350,224,210,46,colours.hpLiquid);
+  rect(350,278,210,100,colours.lpLiquid);
+  rect(455,294,425,40,colours.lpLiquid);
+  rect(350,270,93,8,'#e4edf0');rect(467,270,93,8,'#e4edf0');
+  rect(443,270,24,8,colours.hpLiquid);
+  // Pin stays in contact with the ball. Ball seats against the underside of the bore.
+  // A rigid, constant-length pin translates with the diaphragm and stays on the ball.
+  path([[455,diaphragmY],[455,pinEnd]],'#dce5e9',9);
+  rect(440,diaphragmY-4,30,8,'#dce5e9');
+  rect(444,205+travel,22,8,'#dce5e9');
+  rect(450,219+travel,10,3,'#657582');
+  cut.beginPath();cut.arc(455,ballY,18,0,2*Math.PI);cut.fillStyle='#efc184';cut.fill();
+  const springTop=ballY+18;
+  path([[443,springTop],[467,springTop]],'#dbe2e5',3);
+  const spring=[[455,springTop],[455,springTop+5]];
+  const coilHeight=(371-springTop-5)/8;
+  for(let turn=0;turn<=8;turn++)spring.push([455+(turn%2?-16:16),springTop+5+turn*coilHeight]);
+  spring.push([455,376]);
+  path(spring,'#dbe2e5',3);
+  rect(415,378,80,14,'#738791');
+  if(circulating&&hblockOpening>.01){
+   for(let x=90+phase%36;x<305;x+=36)path([[x,242],[x+8,250],[x,258]],'#ffe4e4',2);
+   for(let x=610+lowSideFlowPhase;x<870;x+=28){cut.fillStyle=colours.lpGas;cut.beginPath();cut.arc(x,314,4,0,2*Math.PI);cut.fill();}
+   path([[446,283],[434,293],[429,304]],'#b9eaff',2);
+   path([[464,283],[476,293],[481,304]],'#b9eaff',2);
+  }
+  for(let x=850-phase%36;x>90;x-=36)path([[x,155],[x-8,164],[x,173]],'#eaf9ff',2);
+  label('Internal sensing element',65,214);path([[269,210],[433,185]],'#e2c17b',1);
+  label('Diaphragm + push plate',640,82);path([[630,87],[470,diaphragmY]],'#e2c17b',1);
+  label('Operating pin',635,208);path([[630,211],[466,209+travel]],'#dce5e9',1);
+  label('Metering seat',635,241);path([[630,245],[469,274]],'#d5e1e6',1);
+  label('Metering ball',635,281);path([[630,285],[474,ballY]],'#efc184',1);
+  label('Closing spring',635,366);path([[630,360],[472,ballY+48]],'#d5e1e6',1);
+  label('To compressor ←',80,130);label('← From evaporator outlet',619,130);
+  label('Liquid from drier →',80,414);label('→ Mixture to evaporator inlet',591,414);
+  label('Opening '+Math.round(hblockOpening*100)+'%  •  Outlet superheat '+hblockSuperheat.toFixed(1)+' °C',210,443);
+  return;
+ }
  part('cut').height=300;
  rect(75,155,810,75,'#86989f');rect(75,166,810,53,colours.hpLiquid);
  const change=txv?470:570;
@@ -416,7 +601,7 @@ function drawCut(){
  }
  label('High-pressure liquid  →',74,255);label('→  Low-pressure liquid + vapour',590,255);
 }
-heat.onchange=refreshCut;
+heat.onchange=()=>{if(txv&&!electronic)hblockLoad=heat.value==='high'?.9:.35;refreshCut();};
 
 function selectPart(index){
  selected=index;
@@ -454,8 +639,9 @@ return (distance,drive,engaged,flow,status,heat)=>{
  pulleyPhase=(pulleyPhase+drive/22)%(2*Math.PI);
  if(clutchEngaged)shaftPhase=(shaftPhase+drive/22)%(2*Math.PI);
  phase=(phase+(engaged?distance:0))%(55*360*Math.PI);
+ if(flow)lowSideFlowPhase=(lowSideFlowPhase+distance)%28;
  if(changed||drive||heat)render();
- if(!zoom.hidden && (selected===1||selected===3||distance&&(flow||electronic&&selected===ecvIndex)))drawCut();
+ if(!zoom.hidden)drawCut();
 };
 }
 const systems=[createSystem(false),createSystem(true),createSystem(true,true)];
@@ -532,6 +718,11 @@ function updateGauges(now,dt){
  if(charge.textContent!==status)charge.textContent=status;
  const target=service?[equal,equal*ounces/starting,-14.65,leak?-14.65*Math.exp(-elapsed/210000):-14.65,-14.65+(equal+14.65)*Math.min(1,ounces/8),plug?-14.65:equal][index]:equal;
  const cycle=(1-Math.cos(now/1600))/2;
+ const valveOperating=operating&&fault.value!=='plug';
+ const heatTarget=2+10*hblockLoad-6*hblockOpening;
+ hblockSuperheat+=(heatTarget-hblockSuperheat)*(1-Math.exp(-dt/2200));
+ const targetOpening=valveOperating?Math.max(.05,Math.min(.95,.35+.13*(hblockSuperheat-5))):0;
+ hblockOpening+=(targetOpening-hblockOpening)*(1-Math.exp(-dt/1200));
 
  readings.forEach((row,i)=>{
   const [low,high]=row;
@@ -545,6 +736,7 @@ function updateGauges(now,dt){
    ?!engaged?[48+temperature*2,126+temperature*21]
     :[i===0?20+cycle*2:29+temperature+cycle*2,151+temperature*23+cycle*12]
    :[target,target];
+  if(operating&&i===1&&engaged&&!plug)targets=[22+23*hblockOpening+temperature,151+temperature*23+cycle*12];
   if(operating&&i===2)targets=[20+25*valveOpening+temperature,164+temperature*21-20*valveOpening];
   if(operating&&leak&&!service)targets=[targets[0]-(engaged?10:3),targets[1]-22];
   if(operating&&plug)targets=engaged?[-9,425]:[8,265];
