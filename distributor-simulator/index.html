@@ -1,108 +1,169 @@
 <!doctype html>
-<html lang="en">
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Distributor Simulator</title>
-<style>
-:root{color-scheme:dark;--bg:#0d1723;--panel:#162434;--line:#32495e;--ink:#edf5ff;--muted:#aec2d6;--primary:#51dccc;--high:#ffca72;--field:#ac9bff}
-*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,sans-serif}main{max-width:1230px;margin:auto;padding:24px}h1,h2,p{margin:0}h1{font-size:clamp(26px,5vw,43px);line-height:1.15}h2{font-size:20px}.eyebrow{font-size:12px;font-weight:800;letter-spacing:.14em;color:var(--primary)}.intro,.hint,footer{color:var(--muted)}.intro{margin:8px 0 16px}.bar,.card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:12px 16px}.bar{display:flex;gap:10px;flex-wrap:wrap;align-items:center}button,select{font:inherit;background:#21374b;color:var(--ink);border:1px solid #46627c;border-radius:8px;padding:6px 12px;cursor:pointer}button:focus-visible,select:focus-visible,input:focus-visible{outline:3px solid var(--high);outline-offset:2px}#play{background:var(--primary);color:#082522;font-weight:800;min-width:86px}.speed{margin-left:auto;display:grid;gap:4px}.slow-option{font-size:14px;color:var(--muted)}.replay{margin-top:10px}.replay progress{width:100%;accent-color:var(--field)}.replay-spark{color:var(--high);font-weight:700}.legend{display:flex;gap:18px;flex-wrap:wrap;margin:12px 0 7px;font-size:14px}.legend span::before{content:"";display:inline-block;width:19px;height:4px;background:var(--key);border-radius:3px;vertical-align:middle;margin-right:7px}.diagram{overflow-x:auto;border:1px solid var(--line);border-radius:14px;background:#101e2c}.diagram svg{width:100%;min-width:780px;height:auto;display:block}.row{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:12px}.readouts{display:flex;flex-wrap:wrap;gap:7px;margin:8px 0}.readouts span{background:#0e1c2a;border-radius:6px;padding:3px 8px;font-size:14px}.phases{display:flex;gap:6px;flex-wrap:wrap;margin:6px 0}.phases button{font-size:13px}.phases [aria-pressed=true]{border-color:var(--high);color:var(--high)}input[type=range]{width:100%;accent-color:var(--primary)}footer{margin-top:12px;font-size:13px}a{color:var(--primary)}svg text{fill:var(--ink);font:600 15px system-ui}svg .small{fill:var(--muted);font-size:12px}svg .heading{fill:var(--primary);letter-spacing:1.1px;font-size:13px}svg .wire{stroke:#607b94;stroke-width:3;fill:none;stroke-linejoin:round;stroke-linecap:round}svg .metal{fill:#68869e;stroke:#a8c3d8;stroke-width:1.5}svg .field{fill:none;stroke:var(--field);stroke-width:2;stroke-dasharray:5 6}svg .current{fill:none;stroke-width:4;stroke-linejoin:round;stroke-linecap:round;stroke-dasharray:5 13;pointer-events:none}.primary{stroke:var(--primary)}.high{stroke:var(--high)}.spark{fill:none;stroke:var(--high);stroke-width:2.5;filter:url(#glow)}svg .hot{fill:var(--high)}.note{font-size:14px;color:var(--muted);margin-top:6px}
-@media(max-width:730px){main{padding:12px}.row{grid-template-columns:1fr}.speed{margin-left:0}}
-</style>
-</head>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Distributor Simulator</title><meta name="description" content="Interactive distributor ignition cutaways with animated breaker points, coil collapse, rotor spark transfer and diagnostic faults."><style>
+:root{color-scheme:dark;--bg:#0c1421;--panel:#162338;--line:#30435b;--ink:#eef5ff;--muted:#adbed2;--primary:#53d8cd;--high:#f4c363;--field:#ac9bff}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,sans-serif}main{max-width:1530px;margin:auto;padding:24px}header{margin-bottom:22px;display:flex;align-items:center;justify-content:space-between;gap:18px}h1{font-size:clamp(26px,4vw,34px);line-height:1.2;margin:4px 0 8px}h2{font-size:20px;margin:0}h3{font-size:17px;margin:0}p{margin:5px 0;color:var(--muted)}a{color:#9cdafa}.home{font-size:14px;text-decoration:none}.intro{max-width:740px}.layout{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:16px;align-items:start}.stage,.card,.controls{background:var(--panel);border:1px solid var(--line);border-radius:14px}.stage{overflow:hidden}.stage-head{padding:15px 20px;display:flex;align-items:center;justify-content:space-between;gap:12px;border-bottom:1px solid var(--line)}nav{display:flex;gap:6px;flex-wrap:wrap}button,select{font:inherit;color:var(--ink);background:#22344d;border:1px solid #425773;border-radius:8px;padding:9px 12px;cursor:pointer}button:hover{background:#334e6b}button:focus-visible,select:focus-visible,input:focus-visible,a:focus-visible{outline:3px solid var(--high);outline-offset:3px}nav button{font-size:14px;padding:6px 10px}nav button[aria-pressed=true]{background:#53c9ff;color:#071621;border-color:#53c9ff}#play{background:var(--primary);color:#082522;font-weight:750}select{width:100%;appearance:none;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 16 16'%3E%3Cpath d='m4 6 4 4 4-4' fill='none' stroke='%23adbed2' stroke-width='2'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 12px center;padding-right:36px}.controls{padding:20px}.controls label{display:block;margin:16px 0 6px;font-size:14px}.controls .buttons{display:flex;gap:6px;margin-top:12px}.buttons button{padding:8px;flex:1;font-size:14px}.controls .slow-option{display:flex;align-items:center;gap:8px;margin:12px 0;font-size:14px}input[type=checkbox]{accent-color:var(--primary)}input[type=range]{width:100%;accent-color:#53c9ff;margin:12px 0 2px}.hint,.note,footer{font-size:14px;color:var(--muted)}.note{margin-top:10px}.diagram{background:radial-gradient(ellipse at 50% 40%,#1d3044,#101d2d 75%);overflow:hidden}.diagram svg{width:100%;height:clamp(355px,40vw,520px);display:block}.legend{display:flex;gap:12px 22px;flex-wrap:wrap;padding:11px 20px;border-top:1px solid var(--line);font-size:14px;color:var(--muted)}.legend span::before{content:"";display:inline-block;width:18px;height:4px;background:var(--key);border-radius:3px;vertical-align:middle;margin-right:7px}.inspection{border-top:1px solid var(--line);padding:14px 20px;min-height:102px}.inspection p{font-size:14px;margin-top:5px}.readouts{display:flex;gap:6px;flex-wrap:wrap;margin:12px 0}.readouts span{background:#0e1c2a;border:1px solid #2b4157;border-radius:6px;padding:3px 7px;font-size:14px}#secondaryStatus{color:var(--high)}.row{display:grid;grid-template-columns:1.1fr 1fr;gap:16px;margin-top:16px}.card{padding:18px 20px}.phases{display:flex;gap:6px;flex-wrap:wrap;margin:12px 0}.phases button{font-size:14px;padding:6px 9px}.phases [aria-pressed=true]{border-color:var(--high);color:var(--high)}.replay{margin-top:16px}.replay progress{width:100%;accent-color:var(--field)}.replay-spark{color:var(--high);font-weight:700}footer{margin-top:16px}details{color:var(--muted);font-size:14px}summary{cursor:pointer}details p{margin-top:8px}svg text{fill:var(--ink);font:600 15px system-ui}svg .small{fill:#c0cedc;font-size:12px;font-weight:500}svg .heading{fill:#b4c9dd;font-size:14px;font-weight:650}svg .wire{stroke:#758da3;stroke-width:3;fill:none;stroke-linejoin:round;stroke-linecap:round}svg .metal{fill:url(#steel);stroke:#c2c9cb;stroke-width:1}svg .field{fill:none;stroke:var(--field);stroke-width:2;stroke-dasharray:5 6}svg .current{fill:none;stroke-width:3;stroke-linejoin:round;stroke-linecap:round;stroke-dasharray:5 13;pointer-events:none}.primary{stroke:var(--primary)}.high{stroke:var(--high)}.spark{fill:none;stroke:#fff3c1;stroke-width:2;filter:url(#glow)}svg .hot{fill:var(--high)}svg .cable{fill:none;stroke:#0a1017;stroke-width:7;stroke-linecap:round;stroke-linejoin:round}svg .leader{fill:none;stroke:#879bac;stroke-width:1}svg .select-part{cursor:pointer}svg .select-part:focus{outline:none;filter:drop-shadow(0 0 3px #53c9ff)}[hidden]{display:none!important}
+@media(max-width:1050px){main{padding:16px}.layout{grid-template-columns:1fr}.controls{display:grid;grid-template-columns:1fr 1fr;gap:0 22px}.controls>h2,.controls>.buttons{grid-column:1/-1}.diagram svg{height:440px}.stage-head{flex-wrap:wrap}}
+@media(max-width:650px){header{display:block}.home{display:inline-block;margin-top:8px}.row{grid-template-columns:1fr}.controls{display:block}.diagram svg{height:350px}.stage-head{padding:12px}main{padding:10px}.legend{padding:10px 12px;gap:8px 14px}.inspection{padding:12px}h1{font-size:27px}}
+</style></head>
 <body><main>
-<header><p class="eyebrow">310S TRAINING LAB · IGNITION</p><h1>Distributor Simulator</h1><p class="intro">Follow one spark from the breaker points, through the ignition coil and rotor, to the correct cylinder.</p></header>
-<div class="bar"><button id="play" type="button">Play</button><button id="step" type="button">Next phase</button><button id="reset" type="button">Reset</button><label>Fault <select id="fault">
-<option value="normal" selected>Normal operation</option>
-<option value="pad">Worn rubbing block</option>
-<option value="lobe">Worn cam lobe · cylinder #1</option>
-<option value="gap">Excessive point gap</option>
-</select></label><div class="speed"><label>Playback <select id="speed"><option value=".5">½×</option><option value="1" selected>1×</option><option value="2">2×</option></select></label><label class="slow-option"><input id="slowSpark" type="checkbox"> Slow-motion secondary event</label></div></div>
-<div class="legend"><span style="--key:var(--primary)">Primary current</span><span style="--key:var(--field)">Magnetic field</span><span style="--key:var(--high)">Secondary ignition event</span></div>
-<div class="diagram" tabindex="0" aria-label="Ignition system diagram. Scroll horizontally on a narrow screen.">
-<svg viewBox="0 0 1120 460" role="img" aria-labelledby="diagramTitle diagramDesc">
-<title id="diagramTitle">Battery, ballast resistor, ignition coil, breaker points and distributor cap</title><desc id="diagramDesc">Battery current goes through the ballast resistor, primary winding and closed points. Opening the points collapses the magnetic field. The coil output goes through the cap centre and rotor to a single spark plug.</desc>
+<header><div><h1>Distributor Simulator</h1><p class="intro">Inspect the breaker points, follow the coil’s magnetic field, and trace each spark through the distributor.</p></div><a class="home" href="../">Automotive Training Lab</a></header>
+<div class="layout">
+<section class="stage">
+<div class="stage-head"><h2 id="viewTitle">Ignition system cutaway</h2><nav aria-label="Inspection view"><button type="button" data-focus="all" aria-pressed="true">Full system</button><button type="button" data-focus="coil" aria-pressed="false">Coil</button><button type="button" data-focus="points" aria-pressed="false">Points</button><button type="button" data-focus="rotor" aria-pressed="false">Cap &amp; rotor</button></nav></div>
+<div class="diagram"><svg id="systemDiagram" viewBox="0 0 1120 460" role="img" aria-labelledby="diagramTitle diagramDesc">
+<title id="diagramTitle">Distributor ignition system with mechanical cutaways</title>
+<desc id="diagramDesc">A canister coil, ballast resistor, top-view breaker assembly and cap cutaway. Live highlights show primary current, the magnetic field and the secondary ignition event.</desc>
+
 <defs>
-<linearGradient id="case" x2="0" y2="1"><stop stop-color="#31485f"/><stop offset="1" stop-color="#18293b"/></linearGradient>
-<radialGradient id="cap"><stop stop-color="#28465c"/><stop offset="1" stop-color="#172b3d"/></radialGradient>
+<linearGradient id="steel" x1="0" x2="1" y1="0" y2=".7"><stop stop-color="#d2d8db"/><stop offset=".22" stop-color="#697d89"/><stop offset=".48" stop-color="#b8c4c9"/><stop offset=".7" stop-color="#526474"/><stop offset="1" stop-color="#929fa7"/></linearGradient>
+<linearGradient id="steelDark"><stop stop-color="#354754"/><stop offset=".48" stop-color="#a0aeb5"/><stop offset=".7" stop-color="#617780"/><stop offset="1" stop-color="#283b46"/></linearGradient>
+<radialGradient id="plate" cx=".38" cy=".28"><stop stop-color="#849797"/><stop offset=".65" stop-color="#475c64"/><stop offset="1" stop-color="#253944"/></radialGradient>
+<linearGradient id="bakelite" x2=".8" y2="1"><stop stop-color="#ac6443"/><stop offset=".25" stop-color="#663728"/><stop offset=".65" stop-color="#3d221e"/><stop offset=".85" stop-color="#6f3c2a"/><stop offset="1" stop-color="#271c1b"/></linearGradient>
+<linearGradient id="brass" x2="0" y2="1"><stop stop-color="#ffdf91"/><stop offset=".35" stop-color="#b68d45"/><stop offset=".7" stop-color="#efc57c"/><stop offset="1" stop-color="#7c5327"/></linearGradient>
+<linearGradient id="copper"><stop stop-color="#8c4529"/><stop offset=".35" stop-color="#f1b079"/><stop offset=".65" stop-color="#b4663c"/><stop offset="1" stop-color="#e4a573"/></linearGradient>
+<linearGradient id="porcelain"><stop stop-color="#a7b6bd"/><stop offset=".4" stop-color="#f5f5e9"/><stop offset=".65" stop-color="#e1e2d9"/><stop offset="1" stop-color="#7b909d"/></linearGradient>
+<linearGradient id="rubber"><stop stop-color="#080d12"/><stop offset=".45" stop-color="#354452"/><stop offset=".65" stop-color="#17232e"/><stop offset="1" stop-color="#090f15"/></linearGradient>
+<linearGradient id="can"><stop stop-color="#a9b4bb"/><stop offset=".12" stop-color="#536776"/><stop offset=".28" stop-color="#222f3a"/><stop offset=".72" stop-color="#14232f"/><stop offset=".9" stop-color="#556f7c"/><stop offset="1" stop-color="#9aa9b1"/></linearGradient>
+<linearGradient id="battery"><stop stop-color="#41515d"/><stop offset=".12" stop-color="#1e2a35"/><stop offset=".8" stop-color="#111c26"/><stop offset="1" stop-color="#394a58"/></linearGradient>
+<filter id="shadow" x="-35%" y="-35%" width="180%" height="190%"><feDropShadow dx="0" dy="4" stdDeviation="3" flood-color="#02070d" flood-opacity=".7"/></filter>
 <filter id="glow" x="-100%" y="-100%" width="300%" height="300%"><feGaussianBlur stdDeviation="2" result="blur"/><feMerge><feMergeNode in="blur"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+<pattern id="laminations" width="5" height="5" patternUnits="userSpaceOnUse"><rect width="5" height="5" fill="#687a83"/><path d="M0 1h5" stroke="#abb7ba" stroke-width="1"/></pattern>
 <g id="ground"><path d="M0 0v8m-10 0h20m-7 4h14m-11 4h8" fill="none" stroke="#92a9bf" stroke-width="2"/></g>
-<g id="plug"><path d="M0 0v9m0 31v6" class="wire"/><rect x="-7" y="8" width="14" height="18" rx="4" fill="#e5ebef"/><path d="M-9 24h18v10H-9z M-5 34h10v6H-5z" class="metal"/><path d="M0 14v32m5-9v14H0" fill="none" stroke="#a4c2d9" stroke-width="2"/><path d="M5 42h13v12" class="wire"/><use href="#ground" x="18" y="54"/></g>
+<g id="screw"><circle r="6" fill="url(#steel)" stroke="#24333f"/><path d="M-3.5 0h7" stroke="#23333d" stroke-width="1.7"/><path d="M-3.5 -1h7" stroke="#eef3ef" stroke-width=".5"/></g>
+<clipPath id="viewClip"><rect id="viewClipRect" x="0" y="0" width="1120" height="460"/></clipPath>
+<g id="plug">
+<rect x="-4" y="0" width="8" height="10" rx="2" fill="url(#steel)"/>
+<path d="M-6 8q6-3 12 0v17H-6Z" fill="url(#porcelain)" stroke="#b8c6cb" stroke-width=".5"/>
+<path d="M-7 11h14m-14 4h14m-14 4h14m-14 4h14" stroke="#899da6" stroke-width="1.1"/>
+<path d="M-8 25h16l3 4-3 5H-8l-3-5Z" fill="url(#steel)" stroke="#c2ccd1" stroke-width=".6"/>
+<rect x="-6" y="34" width="12" height="7" fill="url(#steelDark)"/>
+<path d="m-6 35 12-1m-12 3 12-1m-12 3 12-1" stroke="#c0c8c8" stroke-width="1"/>
+<path d="M0 38v8" stroke="#e9e7d8" stroke-width="3"/><path d="M0 43v3m5-8v13H0" fill="none" stroke="#c2c9cc" stroke-width="2"/>
+<path d="M6 36h12v18" class="wire"/><use href="#ground" x="18" y="54"/>
+</g>
 </defs>
-<text x="25" y="32" class="heading">01 · BATTERY + COIL</text>
-<text x="408" y="32" class="heading">02 · BREAKER POINTS</text>
-<text x="762" y="32" class="heading">03 · CAP + ROTOR</text>
-<path d="M388 20v405M727 20v405" stroke="#2b4359" stroke-dasharray="4 6"/>
-<rect x="28" y="185" width="81" height="100" rx="10" fill="url(#case)" stroke="#46617b"/>
-<text x="69" y="230" text-anchor="middle">12 V</text><text x="69" y="254" text-anchor="middle" class="small">BATTERY</text>
-<text x="68" y="177">+</text><text x="59" y="306">−</text><path d="M68 285v36" class="wire"/><use href="#ground" x="68" y="321"/>
-<rect x="160" y="126" width="202" height="234" rx="20" fill="url(#case)" stroke="#4b6884" stroke-width="2"/>
-<text x="261" y="151" text-anchor="middle">Ignition coil cutaway</text>
+<g clip-path="url(#viewClip)">
+<text x="25" y="32" class="heading">Ignition coil · sectional view</text>
+<text x="419" y="32" class="heading">Breaker assembly · cap removed</text>
+<text x="770" y="32" class="heading">Distributor cap · sectional view</text>
+<path d="M388 45v366M727 45v366" stroke="#33495d" stroke-dasharray="3 7"/>
+<g class="select-part" tabindex="0" role="button" data-part="coil" aria-label="Inspect ignition coil">
+<rect x="25" y="246" width="84" height="80" rx="7" fill="url(#battery)" stroke="#4a5a64" filter="url(#shadow)"/>
+<path d="M25 250h84v13H25Z" fill="#475861"/><rect x="36" y="278" width="61" height="32" rx="3" fill="#161f28" stroke="#5d7180"/>
+<text x="66" y="299" text-anchor="middle" style="font-size:18px">12 V</text>
+<rect x="80" y="240" width="14" height="10" rx="3" fill="url(#brass)"/><rect x="40" y="240" width="14" height="10" rx="3" fill="url(#steel)"/>
+<text x="84" y="233" class="small">+</text><text x="42" y="233" class="small">−</text>
+<path d="M47 240V222H20V340" class="cable"/><path d="M20 340v4" class="wire"/><use href="#ground" x="20" y="344"/>
+<path d="M72 104h31v41H72Z" fill="url(#porcelain)" stroke="#aab5b1" filter="url(#shadow)"/>
+<path d="M72 111h31m-31 27h31" stroke="#798d96" fill="none"/>
+<path d="M65 103h8v43h-8m38-43h8v43h-8" fill="#71838d" stroke="#bac5c6"/>
+<use href="#screw" x="68" y="98"/><use href="#screw" x="107" y="151"/>
+<text x="25" y="61" class="small">Ballast resistor</text><text x="25" y="77" class="small">RUN feed</text>
+<path d="M82 81v13" class="leader"/>
+<rect x="164" y="165" width="196" height="180" rx="26" fill="url(#can)" stroke="#8f9fa9" filter="url(#shadow)"/>
+<path d="M179 185H345V329H179Z" fill="#15252e" stroke="#60757e"/>
+<ellipse cx="262" cy="166" rx="97" ry="14" fill="url(#bakelite)" stroke="#9e6951"/>
+<rect x="244" y="119" width="36" height="42" rx="7" fill="url(#bakelite)" stroke="#9c6550"/>
+<path d="M245 128h34m-34 10h34m-34 10h34" stroke="#361f1c" stroke-width="2"/>
+<rect x="250" y="110" width="24" height="16" rx="4" fill="url(#rubber)"/>
+<path d="M187 169v-21m148 21v-21" stroke="url(#brass)" stroke-width="7"/>
+<ellipse cx="187" cy="153" rx="7" ry="3" fill="url(#brass)"/><ellipse cx="335" cy="153" rx="7" ry="3" fill="url(#brass)"/>
+<text x="176" y="141" class="small">+</text><text x="333" y="141" class="small">−</text>
+<rect x="245" y="185" width="34" height="139" rx="2" fill="url(#laminations)" stroke="#afbec3"/>
 <g id="field"></g>
-<rect x="188" y="237" width="145" height="34" rx="5" class="metal"/>
-<text x="260" y="259" text-anchor="middle" style="fill:#0d1b29">Iron core</text>
-<text x="260" y="189" text-anchor="middle" class="small">Primary · fewer turns</text>
-<text x="260" y="323" text-anchor="middle" class="small">Secondary · more turns</text>
-<path id="primaryWire" class="wire"/>
-<path id="secondaryWire" class="wire"/>
-<text x="25" y="61" class="small">Ballast resistor</text>
-<text x="25" y="77" class="small">RUN feed</text>
-<path d="M139 214V357" fill="none" stroke="#51dccc" stroke-width="1.5" stroke-dasharray="3 5"/>
-<circle cx="139" cy="214" r="4" fill="#51dccc"/><text x="105" y="201" class="small">Coil +</text>
-<rect x="25" y="357" width="337" height="51" rx="8" fill="#162434" stroke="#46627c"/>
-<text x="38" y="378">Coil + voltage</text>
-<text x="38" y="396" class="small">After ballast · referenced to ground</text>
-<text id="coilVoltage" x="349" y="388" text-anchor="end" style="fill:var(--primary);font-size:24px">12.0 V</text>
-<text x="367" y="202" class="small">−</text><text x="412" y="71" class="small">Coil high-voltage lead to cap centre</text>
-<circle cx="550" cy="249" r="90" fill="url(#cap)" stroke="#446380" stroke-width="2"/>
-<path id="cam" fill="#496983" stroke="#a1bed6" stroke-width="2"/>
-<circle cx="550" cy="249" r="14" class="metal"/><circle cx="550" cy="249" r="5" fill="#15293c"/>
-<path d="M588 316Q556 336 521 321m0 0 9-4m-9 4 5 9" fill="none" stroke="#a1bed6" stroke-width="2" stroke-linejoin="round"/>
-<text x="493" y="353" class="small">Four-lobe cam · clockwise</text>
-<circle id="fixedPoint" cx="641" cy="239" r="5" class="metal"/>
-<g id="arm"><path id="armLink" fill="none" stroke="#b0c6da" stroke-width="7" stroke-linecap="round"/><rect id="rubbingBlock" y="232" width="11" height="34" rx="2" fill="#e0a661"/><circle cx="641" cy="249" r="5" fill="#dfedf8"/></g>
-<circle cx="620" cy="309" r="6" class="metal"/><path d="M620 309v15" class="wire"/><use href="#ground" x="620" y="324"/>
-<path d="M649 209h47v16m-9 0h18m-18 8h18m-9 0v62" class="wire"/><circle cx="649" cy="209" r="4" fill="#abc3d9"/><use href="#ground" x="696" y="295"/>
-<text x="684" y="193" class="small" text-anchor="middle">Condenser</text>
-<text x="635" y="151" class="small" text-anchor="middle">Breaker contacts</text><path d="M636 158l5 73" stroke="#607b94" fill="none"/>
-<text x="564" y="393" class="small" text-anchor="middle">Cam and rotor turn together on one shaft.</text>
-<circle cx="914" cy="245" r="99" fill="url(#cap)" stroke="#537490" stroke-width="5"/><circle cx="914" cy="245" r="81" fill="none" stroke="#334e65" stroke-dasharray="3 5"/>
+<path id="highCable" class="cable"/><path id="secondaryWire" fill="none" stroke="url(#copper)" stroke-width="1.8" stroke-linejoin="round"/>
+<path id="primaryWire" fill="none" stroke="url(#copper)" stroke-width="3" stroke-linejoin="round"/>
+<path d="M179 330q81 17 166 0" fill="none" stroke="#a4b6be" stroke-width="3"/>
+<text x="214" y="355" class="small">Primary</text><text x="280" y="355" class="small">Secondary</text>
+<path d="M207 349l-15-47m99 47 12-31" class="leader"/>
+</g>
+<path d="M139 214V372" fill="none" stroke="#53d8cd" stroke-width="1.4" stroke-dasharray="3 5"/>
+<circle cx="139" cy="214" r="4" fill="#53d8cd"/>
+<text x="106" y="208" class="small">Coil +</text>
+<rect x="25" y="372" width="337" height="52" rx="8" fill="#101c29" stroke="#496074"/>
+<text x="38" y="393" style="font-size:14px">Coil + after ballast</text><text x="38" y="411" class="small">Measurement to engine ground</text>
+<text id="coilVoltage" x="349" y="406" text-anchor="end" style="fill:var(--primary);font-size:24px">12.0 V</text>
+
+<text x="408" y="71" class="small">High-tension lead to cap centre</text>
+<g class="select-part" tabindex="0" role="button" data-part="points" aria-label="Inspect breaker assembly">
+<circle cx="550" cy="257" r="108" fill="#17222b" stroke="#4a606f" stroke-width="3" filter="url(#shadow)"/>
+<circle cx="550" cy="249" r="108" fill="url(#steelDark)" stroke="#adbac1" stroke-width="2"/>
+<circle cx="550" cy="249" r="98" fill="url(#plate)" stroke="#253c49" stroke-width="3"/>
+<circle cx="550" cy="249" r="89" fill="none" stroke="#a0b0b4" stroke-opacity=".35" stroke-width=".6"/>
+<path d="M627 204q51 5 45 44l-20 67-47 14-17-38 21-54Z" fill="url(#steelDark)" stroke="#b1b7b3"/>
+<use href="#screw" x="481" y="194"/><use href="#screw" x="480" y="307"/><use href="#screw" x="567" y="336"/>
+<path id="cam" fill="url(#steel)" stroke="#d0d8d8" stroke-width="1.4" filter="url(#shadow)"/>
+<circle cx="550" cy="249" r="19" fill="url(#steelDark)" stroke="#bac6cc"/><circle cx="550" cy="249" r="11" fill="#26343d" stroke="#71868f"/>
+<path d="M546 246h8v6h-8Z" fill="#09141d"/>
+<path d="M588 316Q556 336 521 321m0 0 9-4m-9 4 5 9" fill="none" stroke="#d2dedc" stroke-width="1.8" stroke-linejoin="round"/>
+<text x="442" y="387" class="small">Clockwise shaft rotation</text>
+<circle id="fixedPoint" cx="641" cy="239" r="5" fill="url(#steel)" stroke="#e9e6d9" stroke-width=".6"/>
+<g id="arm">
+<path d="M620 309q36-37 33-59" fill="none" stroke="#d0b88b" stroke-width="2"/>
+<path id="armLink" fill="none" stroke="#d4dde0" stroke-width="7" stroke-linecap="round" filter="url(#shadow)"/>
+<rect id="rubbingBlock" y="232" width="11" height="34" rx="1.5" fill="url(#bakelite)" stroke="#bb8260" stroke-width=".6"/>
+<circle cx="641" cy="249" r="5" fill="url(#steel)" stroke="#e9e6d9" stroke-width=".6"/>
+</g>
+<circle cx="620" cy="309" r="8" fill="url(#steelDark)" stroke="#b3bec0"/><use href="#screw" x="620" y="309"/>
+<path d="M620 317v7" class="wire"/><use href="#ground" x="620" y="324"/>
+<rect x="675" y="221" width="35" height="70" rx="12" fill="url(#steel)" stroke="#c5cdd0" filter="url(#shadow)"/>
+<ellipse cx="692.5" cy="224" rx="14" ry="4" fill="#728994"/>
+<path d="M649 209h43v12" class="cable"/><path d="M649 209h43v12" class="wire" style="stroke-width:2"/>
+<path d="M692 291v4" class="wire"/><use href="#ground" x="692" y="295"/>
+<path d="M676 262h34" stroke="#596e79" stroke-width="7"/><path d="M676 262h34" stroke="#abbac1" stroke-width="2"/>
+<text x="681" y="193" class="small" text-anchor="middle">Condenser</text><path d="M691 198v18" class="leader"/>
+<text x="635" y="137" class="small" text-anchor="middle">Breaker contacts</text><path d="M635 143l6 88" class="leader"/>
+<text x="465" y="129" class="small">Four-lobe cam</text><path d="M501 133l29 63" class="leader"/>
+<text x="565" y="417" class="small" text-anchor="middle">Cam and rotor share one shaft.</text>
+</g>
+
+<g class="select-part" tabindex="0" role="button" data-part="rotor" aria-label="Inspect cap and rotor">
+<circle cx="914" cy="253" r="105" fill="#1b1413" stroke="#5f4439" stroke-width="3" filter="url(#shadow)"/>
+<circle cx="914" cy="245" r="105" fill="url(#bakelite)" stroke="#b48461" stroke-width="2"/>
+<circle cx="914" cy="245" r="88" fill="#1b232b" stroke="#36251e" stroke-width="6"/>
+<circle cx="914" cy="245" r="81" fill="none" stroke="#6e4b37" stroke-width="2"/>
+<path d="M819 200l-9-7-10 24 10 7M1010 282l10 8 10-25-10-7" fill="url(#steel)" stroke="#afb9be"/>
+<path d="M914 162v-14m83 97h15m-98 82v15m-82-97h-15" stroke="url(#bakelite)" stroke-width="20"/>
 <g id="leads"></g>
-<path id="rotor" d="M899 232Q885 245 899 258H938L976 251V239L938 232Z" fill="#a5704f" stroke="#d6a887" stroke-width="2"/>
-<path id="rotorMetal" d="M914 245h63" stroke="#e8b76f" stroke-width="8" stroke-linecap="round"/>
-<circle cx="914" cy="245" r="9" class="metal"/>
-<path d="M844 145l45 60 22 30" fill="none" stroke="#92a9bf" stroke-dasharray="4 4"/><text x="786" y="136" class="small">Centre brush</text>
+<path id="rotor" d="M899 232Q885 245 899 258H938L976 251V239L938 232Z" fill="url(#bakelite)" stroke="#c0916d" stroke-width="1.2" filter="url(#shadow)"/>
+<path id="rotorMetal" d="M914 245h63" stroke="url(#brass)" stroke-width="8" stroke-linecap="butt"/>
+<circle cx="914" cy="245" r="10" fill="url(#steelDark)" stroke="#c4d1d4"/>
+<circle cx="914" cy="245" r="5" fill="#101c24"/>
+<path d="M844 145l45 60 22 30" class="leader"/><text x="775" y="136" class="small">Centre brush</text>
+<text x="914" y="443" text-anchor="middle" class="small">Firing order 1–3–4–2</text>
+</g>
+
 <path id="primaryActive" class="current primary"/><path id="condenserActive" class="current primary"/><path id="highActive" class="current high"/><path id="rotorArc" class="spark"/><path id="plugArc" class="spark"/>
-<text x="914" y="443" text-anchor="middle" class="small">Clockwise · Example firing order 1–3–4–2</text>
-<text x="25" y="428" class="small">Ground symbols share the engine/battery return.</text>
-</svg></div>
-<section class="card replay" id="sparkReplay" hidden>
-<h2>Secondary event · slow-motion replay</h2>
-<p class="hint">This replay runs separately while the cam and rotor keep turning at the selected speed.</p>
-<p id="replayStatus"></p>
-<progress id="replayVoltage" max="1" value="0" aria-label="Illustrative secondary voltage level"></progress>
-<p id="replaySpark" class="replay-spark" hidden>Rotor tip ⚡ Cap terminal → Plug wire → Spark plug gap ⚡</p>
-</section>
-<div class="row">
-<section class="card"><h2 id="phaseTitle">Coil charging</h2><div class="readouts"><span id="points"></span><span id="cylinder"></span><span id="angle"></span><span id="secondaryStatus"></span></div><p id="explain"></p><p class="note" id="path"></p></section>
-<section class="card"><h2>One distributor revolution</h2><div class="phases" id="phases"></div><label for="position" class="hint">Scrub through all four cylinders</label><input id="position" type="range" min="0" max="3999" value="150" step="1"><p class="note">One distributor revolution equals two crankshaft revolutions. The main diagram turns at a steady rate. The electrical timing shown is illustrative. On a real distributor, the spark follows points opening as soon as voltage can jump the gaps.</p></section>
+</g></svg>
 </div>
-<footer>Teaching schematic. The example coil shows the RUN circuit with the windings sharing coil +. The voltage display models a 12 V supply, a 1.5 Ω ballast and a 1.5 Ω coil primary. It shows the RUN feed voltage trend and omits fast switching transients. Contact gaps and timing are illustrative. The fault presets show severe faults, including a single-cylinder miss from one worn lobe. <a href="https://assets.denso-am.eu/production/attachments/Spark-Plug-Manual-English_v2.pdf">DENSO ignition reference</a></footer>
-</main>
-<script>
+<div class="legend"><span style="--key:var(--primary)">Primary current</span><span style="--key:var(--field)">Magnetic field</span><span style="--key:var(--high)">Secondary voltage / spark</span></div>
+<div class="inspection"><h3 id="inspectTitle">Inspect the mechanism</h3><p id="inspectText">Select a component or use the view buttons to enlarge its working cutaway.</p></div>
+</section>
+<aside class="controls"><h2>Operating controls</h2>
+<div class="buttons"><button id="play" type="button">Play</button><button id="step" type="button">Next phase</button><button id="reset" type="button">Reset</button></div>
+<div><label for="fault">Diagnostic fault</label><select id="fault"><option value="normal" selected>Normal operation</option><option value="pad">Worn rubbing block</option><option value="lobe">Worn cam lobe · cylinder #1</option><option value="gap">Excessive point gap</option></select></div>
+<div><label for="speed">Playback speed</label><select id="speed"><option value=".5">½×</option><option value="1" selected>1×</option><option value="2">2×</option></select><label class="slow-option"><input id="slowSpark" type="checkbox"> Slow-motion secondary event</label><p class="note">The main shaft turns at a constant rate. The optional replay expands the electrical event.</p></div>
+<div><div class="readouts"><span id="points"></span><span id="cylinder"></span><span id="angle"></span><span id="secondaryStatus"></span></div><p class="note">Use Pause or the position slider to inspect contact clearance and rotor alignment.</p></div>
+</aside></div>
+<section class="card replay" id="sparkReplay" hidden><h2>Secondary event · slow-motion replay</h2><p class="hint">A separate replay of the selected cylinder’s electrical event.</p><p id="replayStatus"></p><progress id="replayVoltage" max="1" value="0" aria-label="Illustrative secondary voltage level"></progress><p id="replaySpark" class="replay-spark" hidden>Rotor tip ⚡ Cap terminal → Plug wire → Spark plug gap ⚡</p></section>
+<div class="row"><section class="card"><h2 id="phaseTitle">Coil charging</h2><p id="explain"></p><p class="note" id="path"></p></section>
+<section class="card"><h2>Step through a revolution</h2><div class="phases" id="phases"></div><label for="position" class="hint">Distributor shaft position</label><input id="position" type="range" min="0" max="3999" value="150" step="1"><p class="note">One distributor revolution equals two crankshaft revolutions.</p></section></div>
+<footer><details><summary>Model notes and reference</summary><p>Generic four-cylinder teaching cutaways. The breaker plate and cap are separated to expose their working parts. Electrical events are spread apart for inspection. The spark in a real system follows points opening when secondary voltage reaches breakdown.</p><p>The RUN circuit uses a 12 V supply, a 1.5 Ω ballast and a 1.5 Ω coil primary. The coil-positive display illustrates voltage drop and recovery, with fast transients omitted. Fault presets illustrate severe wear and a weak-coil-energy condition under excessive point gap. Actual results depend on speed, coil specifications and total secondary demand.</p><p><a href="https://assets.denso-am.eu/production/attachments/Spark-Plug-Manual-English_v2.pdf">DENSO ignition reference</a></p></details></footer>
+</main><script>
 "use strict";
 const $ = id => document.getElementById(id);
 const phases = [
-  {title:"Coil charging", short:"1 · Charge", at:0,
+  {title:"Coil charging", short:"Charge", at:0,
    explanation:"With the points closed, primary current builds a magnetic field around the coil’s iron core. The ballast resistor drops voltage while current flows and limits primary current during dwell.",
    path:"Battery + → ballast resistor → coil primary → closed points → engine ground → battery −."},
-  {title:"Points open · field collapses", short:"2 · Open", at:58/90,
+  {title:"Points open · field collapses", short:"Open points", at:58/90,
    explanation:"The rising cam lobe lifts the rubbing block and opens the points. Watch the rubbing block reach the nose of the lobe as secondary voltage rises. The condenser briefly takes primary current, limiting arcing at the points. As the field collapses, it induces voltage in both windings.",
    path:"The collapsing field raises secondary voltage across the gaps before either gap conducts."},
-  {title:"Rotor routes the spark", short:"3 · Spark", at:76/90,
+  {title:"Rotor routes the spark", short:"Spark", at:76/90,
    explanation:"High voltage reaches the cap centre through the carbon brush. The rotor tip is near one terminal, so the discharge crosses that air gap and fires the matching plug.",
    path:"Coil tower → centre brush → rotor → cap air gap → plug wire → plug gap → engine ground."},
-  {title:"Spark ends · cam rotates on", short:"4 · Move on", at:80/90,
+  {title:"Spark ends · cam rotates on", short:"Move on", at:80/90,
    explanation:"The spark dies out as coil energy is used up. The rotor keeps moving. When the cam lets the contacts close again, the next dwell period begins.",
    path:"The cam controls when the coil fires. The rotor determines which cylinder receives the spark."}
 ];
@@ -142,15 +203,24 @@ function polar(degrees,radius) {
   return [origin[0]+Math.cos(rad)*radius,origin[1]+Math.sin(rad)*radius];
 }
 function pointText(point) { return point.join(" "); }
-function winding(count,width,height) {
-  return Array.from({length:count},()=>`q ${width/2} ${-height} ${width} 0`).join(" ");
+const runFeed = "M87 240V147l-8-5 16-8-16-8 16-8-16-8 8-5V88H139V214";
+function canisterWinding(x, y, width, step, count){
+  let path = "";
+  for(let i=0;i<count;i++){
+    const row = y+i*step;
+    path += ` L${x} ${row} C${x} ${row-8} ${x+width} ${row-8} ${x+width} ${row}`;
+    path += ` C${x+width} ${row+8} ${x} ${row+8} ${x} ${row}`;
+  }
+  return path;
 }
-const runFeed = "M87 185V147l-8-5 16-8-16-8 16-8-16-8 8-5V88H139V214";
-const primaryStart = runFeed + "H189 " + winding(8,18,19) + " H407V112H649V209";
+const primaryStart = runFeed + "V156H187V185H205" +
+  canisterWinding(205,190,110,14,9) + "L205 314H335V156H407V112H649V209";
 $("primaryWire").setAttribute("d",primaryStart+" V239H641");
-const secondaryStart = "M139 214V290H189 " + winding(24,6,15) + " H344V84H805V169H860L914 245";
+const secondaryStart = "M139 214V156H187V179H229" +
+  canisterWinding(229,190,65,5,25) + "L229 319H322V170H262V64H805V169H860L914 245";
 $("secondaryWire").setAttribute("d",secondaryStart);
-$("field").innerHTML = [0,1,2].map(i=>`<ellipse class="field" cx="260" cy="253" rx="${75+i*13}" ry="${27+i*9}"/>`).join("");
+$("highCable").setAttribute("d","M262 110V64H805V169H860L914 245");
+$("field").innerHTML = [0,1,2].map(i=>`<ellipse class="field" cx="260" cy="253" rx="${68+i*8}" ry="${55+i*14}"/>`).join("");
 const plugs = [[1030,96],[1060,268],[914,355],[769,268]];
 const terminalAngles = [-90,0,90,180];
 const leads = terminalAngles.map((angle,i)=>{
@@ -163,9 +233,9 @@ const leads = terminalAngles.map((angle,i)=>{
   return {x,y,px,py,path,label};
 });
 $("leads").innerHTML = leads.map(({x,y,px,py,path,label},i)=>`
-  <path class="wire" d="${path}"/>
-  <circle id="terminal${i}" cx="${x}" cy="${y}" r="6" fill="#b69464"/>
-  <use href="#plug" x="${px}" y="${py}"/>
+  <path class="cable" d="${path}"/><path class="wire" d="${path}" style="stroke:#526371;stroke-width:1.3"/>
+  <circle id="terminal${i}" cx="${x}" cy="${y}" r="6" fill="url(#brass)" stroke="#efd3a1" stroke-width=".6"/>
+  <rect x="${px-6}" y="${py-4}" width="12" height="12" rx="3" fill="url(#rubber)"/><use href="#plug" x="${px}" y="${py}"/>
   <text id="plugLabel${i}" x="${label[0]}" y="${label[1]}" text-anchor="middle">${order[i]}</text>`).join("");
 const camCenter = [550,249];
 const armPivot = [620,309];
@@ -294,7 +364,7 @@ function render(){
   $("coilVoltage").textContent = voltage.toFixed(1)+" V";
   $("field").setAttribute("transform",`translate(260 253) scale(1 ${.58+.42*strength}) translate(-260 -253)`);
   $("primaryActive").setAttribute("d",isClosed ? primaryStart+` V${fixedY}H${fixedX}v10L620 309V324` : "");
-  $("condenserActive").setAttribute("d",(!faultInfo || wideGap) && stage===1 && progress<.62 ? primaryStart+" H696V225 M696 233V295" : "");
+  $("condenserActive").setAttribute("d",(!faultInfo || wideGap) && stage===1 && progress<.62 ? primaryStart+" H692V221 M692 291V295" : "");
   $("condenserActive").style.opacity = 1-progress;
   const lead=leads[cylinder];
   const tip=polar(rotorAngle,65);
@@ -305,9 +375,9 @@ function render(){
   if(blockedPulse) $("highActive").setAttribute("d",secondaryStart+` L${pointText(tip)}`);
   $("rotorArc").setAttribute("d",isSpark ? `M${pointText(tip)}L${pointText(arcMid)}L${lead.x} ${lead.y}` : "");
   const sparkY = lead.py+46;
-  $("plugArc").setAttribute("d",isSpark ? `M${lead.px} ${sparkY}l3 1 2 -2` : "");
+  $("plugArc").setAttribute("d",isSpark ? `M${lead.px} ${sparkY}l1 1 -1 2 0 2` : "");
   for(let i=0;i<order.length;i++){
-    $("terminal"+i).setAttribute("fill",isSpark&&i===cylinder ? "#fff0b8" : "#b69464");
+    $("terminal"+i).setAttribute("fill",isSpark&&i===cylinder ? "#fff0b8" : "url(#brass)");
     $("plugLabel"+i).classList.toggle("hot",isSpark&&i===cylinder);
   }
   for(const id of ["primaryActive","condenserActive","highActive"]) $(id).style.strokeDashoffset = -time*162;
@@ -409,7 +479,41 @@ function frame(now){
   previous=now;
   requestAnimationFrame(frame);
 }
+const inspectionViews = {
+  all: {box:"0 0 1120 460",title:"Ignition system cutaway",
+    text:"Select a component or use the view buttons to enlarge its working cutaway."},
+  coil: {box:"8 90 365 345",title:"Canister ignition coil",
+    text:"The windings wrap around a laminated iron core inside the canister. Primary current builds magnetic flux. Opening the points causes the field to collapse and raises secondary voltage."},
+  points: {box:"424 119 298 310",title:"Breaker points and four-lobe cam",
+    text:"The rubbing block follows the cam and pivots the spring-loaded arm away from the lobe. The contacts open as the arm lifts. The condenser is connected across the points."},
+  rotor: {box:"746 69 360 379",title:"Cap, rotor and spark plugs",
+    text:"The centre carbon brush transfers coil voltage to the rotor strip. The rotor selects one brass cap terminal, then the discharge crosses the rotor gap and the plug gap."}
+};
+function inspectPart(name){
+  const view = inspectionViews[name];
+  $("systemDiagram").setAttribute("viewBox",view.box);
+  const bounds = view.box.split(" ");
+  ["x","y","width","height"].forEach((attribute,i)=>
+    $("viewClipRect").setAttribute(attribute,bounds[i]));
+  $("viewTitle").textContent = view.title;
+  $("inspectTitle").textContent = name==="all" ? "Inspect the mechanism" : view.title;
+  $("inspectText").textContent = view.text;
+  document.querySelectorAll("[data-focus]").forEach(button=>
+    button.setAttribute("aria-pressed",String(button.dataset.focus===name)));
+}
+document.querySelectorAll("[data-focus]").forEach(button=>{
+  button.onclick = ()=>inspectPart(button.dataset.focus);
+});
+document.querySelectorAll("[data-part]").forEach(part=>{
+  part.onclick = ()=>inspectPart(part.dataset.part);
+  part.onkeydown = event=>{
+    if(event.key==="Enter" || event.key===" "){
+      event.preventDefault();
+      inspectPart(part.dataset.part);
+    }
+  };
+});
+
 render();
 requestAnimationFrame(frame);
-</script>
-</body></html>
+</script></body></html>
