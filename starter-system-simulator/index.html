@@ -19,19 +19,22 @@ main{max-width:1450px;margin:auto;padding:29px clamp(14px,3.3vw,48px) 42px}
 .model-footer{display:flex;justify-content:space-between;gap:6px 15px;flex-wrap:wrap;padding:9px 14px;background:#111b26;border-top:1px solid #2c3d4e;color:var(--muted);font-size:13px}
 .dot{width:8px;height:8px;margin-right:7px;border-radius:50%;display:inline-block;background:#8295a6;vertical-align:1px}.status{font-weight:700;color:#e6eef4}.status[data-mode="pull"],.status[data-mode="crank"]{color:var(--amber)}.status[data-mode="pull"] .dot,.status[data-mode="crank"] .dot{background:var(--amber)}.status[data-mode="release"] .dot,.status[data-mode="return"] .dot{background:var(--copper)}
 .status[data-mode="running"]{color:var(--green)}.status[data-mode="running"] .dot{background:var(--green)}
+.status[data-mode="overrun"]{color:var(--blue)}.status[data-mode="overrun"] .dot{background:var(--blue)}
+.status[data-mode="cableStall"],.status[data-mode="strapClick"],.status[data-mode="openPull"],.status[data-mode="driveSlip"]{color:var(--copper)}.status[data-mode="cableStall"] .dot,.status[data-mode="strapClick"] .dot,.status[data-mode="openPull"] .dot,.status[data-mode="driveSlip"] .dot{background:var(--copper)}
 .controls{display:flex;flex-direction:column}.control-body{padding:14px;display:flex;flex-direction:column;gap:12px;flex:1}.key-controls{display:grid;grid-template-columns:.62fr .62fr 1.45fr;gap:5px}.key-controls button,.step-controls button{padding:8px 5px;font-size:13px;font-weight:700}.key-controls button[aria-pressed=true]{border-color:#8ba2b7;background:#354b60}.key-controls .start{background:var(--amber);color:#252018;border-color:#ffe1ab;touch-action:none}.key-controls .start:hover{background:#ffda96}.key-controls .start[aria-pressed=true]{background:#fff0b8;color:#252018;border-color:#fff0b8;box-shadow:0 0 12px #ffca7655}.row{display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:13px;color:var(--muted)}select{padding:4px 7px;max-width:160px}.steps{border-top:1px solid var(--line);padding-top:10px}.steps h3{margin-bottom:6px;font-size:13px;font-weight:600;color:var(--muted)}.step-controls{display:grid;grid-template-columns:repeat(3,1fr);gap:5px}.step-controls button[aria-pressed=true]{border-color:var(--blue);color:var(--blue);background:#1b3443}
 .key-controls .start:disabled{background:#1e2c3a;border-color:#405368;color:var(--muted);cursor:default}
 .readouts{margin:0;display:grid;grid-template-columns:repeat(3,1fr);border:1px solid var(--line);border-radius:7px;overflow:hidden;background:#0d1721}.readouts>div{padding:7px 6px;text-align:center;min-width:0}.readouts>div+div{border-left:1px solid var(--line)}.readouts dt{color:var(--muted);font-size:12px}.readouts dd{color:var(--amber);font:600 15px/1.4 ui-monospace,Consolas,monospace;margin:2px 0 0}.readouts dd[data-active=false]{color:#ccdae4}
+.readouts>div:nth-child(n+4){border-top:1px solid var(--line)}.readouts>div:nth-child(3n+1){border-left:0}.step-controls button:disabled{color:#8297a8;cursor:default}.fault-row select{width:100%;max-width:227px}.speed-panel{padding:11px 14px 13px;background:#131f2b}.speed-heading{display:flex;justify-content:space-between;align-items:baseline;gap:6px 12px;flex-wrap:wrap;margin-bottom:8px}.speed-heading h3{font-size:14px}.speed-heading span{color:var(--muted);font-size:12px}.speed-heading #clutch-state[data-state="overrun"]{color:var(--blue);font-weight:700}.speed-heading #clutch-state[data-state="slipping"]{color:var(--copper);font-weight:700}.speeds dd{color:var(--blue)}
 .explain{padding:10px 11px;background:#182636;border-left:2px solid #49667e;border-radius:0 6px 6px 0;flex:1}.explain h3{font-size:14px;margin-bottom:4px}.explain p{font-size:13px;line-height:1.43;color:#c4d2df}
-.key{display:flex;gap:8px 15px;flex-wrap:wrap;font-size:12px;color:#d3dee7}.key span{white-space:nowrap}.key span::before{content:"";display:inline-block;width:16px;height:3px;margin-right:6px;vertical-align:3px;background:var(--swatch);border-radius:3px}.key .voltage::before{background:none;border-top:2px dashed var(--copper)}.schematic-scroll{overflow:auto;background:#0e1823}.schematic canvas{width:100%;min-width:795px;aspect-ratio:1120/378;display:block}.schematic figcaption{padding:11px 16px;color:var(--muted);font-size:13px;border-top:1px solid var(--line)}.source{margin-top:12px;color:var(--muted);font-size:12px}.source a{color:#aecfe3}
+.key{display:flex;gap:8px 15px;flex-wrap:wrap;font-size:12px;color:#d3dee7}.key span{white-space:nowrap}.key span::before{content:"";display:inline-block;width:16px;height:3px;margin-right:6px;vertical-align:3px;background:var(--swatch);border-radius:3px}.key .voltage::before{background:none;border-top:2px dashed var(--copper)}.key .network::before{background:none;border-top:2px dashed #c3afff}.schematic-scroll{overflow:auto;background:#0e1823}.schematic canvas{width:100%;min-width:1030px;aspect-ratio:1300/488;display:block}.schematic figcaption{padding:11px 16px;color:var(--muted);font-size:13px;border-top:1px solid var(--line)}.source{margin-top:12px;color:var(--muted);font-size:12px}.source a{color:#aecfe3}
 @media(max-width:1010px){.workspace{grid-template-columns:minmax(0,1fr) 290px}.control-body{gap:9px;padding:11px}.stage-inner{min-width:500px;min-height:340px}}
-@media(max-width:840px){.workspace{grid-template-columns:1fr}.controls{grid-row:1}.control-body{display:grid;grid-template-columns:1fr 1fr;gap:10px}.steps{grid-column:1;border:0;padding-top:0}.readouts{grid-column:2;grid-row:2;align-self:end}.explain{grid-column:1/-1}.stage-inner{min-height:0}.top .tag{display:none}}
+@media(max-width:840px){.workspace{grid-template-columns:1fr}.controls{grid-row:1}.control-body{display:grid;grid-template-columns:1fr 1fr;gap:10px}.fault-row{grid-column:1}.steps{grid-column:1;border:0;padding-top:0}.control-body>.readouts{grid-column:2;grid-row:2/4;align-self:end}.explain{grid-column:1/-1}.stage-inner{min-height:0}.top .tag{display:none}}
 @media(max-width:490px){main{padding-top:17px}.top{margin-bottom:13px}.control-body{display:flex}.stage-inner{min-width:515px}.model-footer{min-height:58px}.row{margin:0 0 2px}.explain{min-height:76px}}
 </style>
 </head>
 <body>
 <main>
-<header class="top"><div><h1>Starter System Simulator</h1><p>Trace the starting circuit. Hold START for 3 seconds and release it to leave the engine running.</p></div><span class="tag">12 V · DIRECT DRIVE</span></header>
+<header class="top"><div><h1>Starter System Simulator</h1><p>Select a fault or hold START for three seconds in Normal to see the clutch overrun as the engine catches.</p></div><span class="tag">12 V · DIRECT DRIVE</span></header>
 <div class="workspace">
 <section class="panel" aria-labelledby="model-title">
 <div class="heading"><h2 id="model-title">Starter cutaway</h2><div class="options"><label class="toggle"><input id="cutaway" type="checkbox" checked> Cutaway</label><label class="toggle"><input id="label-toggle" type="checkbox" checked> Labels</label></div></div>
@@ -41,6 +44,10 @@ main{max-width:1450px;margin:auto;padding:29px clamp(14px,3.3vw,48px) 42px}
 <p id="model-fallback" class="model-fallback" hidden>The cutaway could not load. The controls and animated wiring diagram are available below.</p>
 </div></div>
 <div class="model-footer"><span id="mechanical-status" class="status"><i class="dot"></i><span>Pinion retracted</span></span><span>Mechanical motion slowed for demonstration</span></div>
+<div class="speed-panel">
+<div class="speed-heading"><h3>Overrunning clutch</h3><span id="clutch-state">No torque transfer</span><span>68-tooth ring gear · 10-tooth pinion</span></div>
+<dl class="readouts speeds"><div><dt>Flywheel</dt><dd id="rpm-flywheel">0 RPM</dd></div><div><dt>Pinion</dt><dd id="rpm-pinion">0 RPM</dd></div><div><dt>Armature</dt><dd id="rpm-armature">0 RPM</dd></div></dl>
+</div>
 </section>
 <section class="panel controls" aria-labelledby="controls-title">
 <div class="heading"><h2 id="controls-title">Ignition &amp; operation</h2></div>
@@ -51,24 +58,33 @@ main{max-width:1450px;margin:auto;padding:29px clamp(14px,3.3vw,48px) 42px}
 <button type="button" id="key-start" class="start" aria-pressed="false">Hold START</button>
 </div>
 <div class="row"><label for="gear">Transmission</label><select id="gear"><option value="park">Park / Neutral</option><option value="drive">In gear</option></select></div>
-<div class="steps"><h3>Inspect each phase</h3><div class="step-controls" role="group" aria-label="Operating phase">
+<div class="row fault-row"><label for="fault">Fault</label><select id="fault">
+<option value="normal">Normal</option>
+<option value="cable">High resistance in B+ cable</option>
+<option value="strap">Corroded motor strap</option>
+<option value="winding">Open pull-in winding</option>
+<option value="slip">Slipping starter drive (Bendix)</option>
+</select></div>
+<div class="steps"><h3>Inspect normal operation</h3><div class="step-controls" role="group" aria-label="Operating phase">
 <button type="button" data-step="idle" aria-pressed="false">Rest</button>
 <button type="button" data-step="pull" aria-pressed="false">Pull-in</button>
 <button type="button" data-step="crank" aria-pressed="false">Crank</button>
+<button type="button" data-step="overrun" aria-pressed="false">Overrun</button>
 <button type="button" data-step="release" aria-pressed="false" title="Key released. Main contacts briefly remain closed.">Release</button>
 <button type="button" data-step="return" aria-pressed="false" title="Main contacts open and the spring retracts the pinion.">Retract</button>
 </div></div>
-<dl class="readouts"><div><dt>B / 30</dt><dd id="terminal-b">12.6 V</dd></div><div><dt>S / 50</dt><dd id="terminal-s">0.0 V</dd></div><div><dt>M / C</dt><dd id="terminal-m">0.0 V</dd></div></dl>
+<dl class="readouts"><div><dt>B / 30</dt><dd id="terminal-b">12.6 V</dd></div><div><dt>S / 50</dt><dd id="terminal-s">0.0 V</dd></div><div><dt>M / C</dt><dd id="terminal-m">0.0 V</dd></div>
+<div title="Current through the starter motor"><dt>Motor current</dt><dd id="motor-current">0.0 A</dd></div><div title="Voltage drop from battery positive to B / 30"><dt>B+ cable drop</dt><dd id="cable-drop">0.0 V</dd></div><div title="Voltage drop across the strap from M / C to the motor"><dt>Strap drop</dt><dd id="strap-drop">0.0 V</dd></div></dl>
 <div class="explain" role="status" aria-live="polite"><h3 id="phase-title">At rest</h3><p id="phase-copy">The battery cable keeps B / 30 live. The main contacts are open and the return spring holds the pinion away from the ring gear.</p></div>
 </div>
 </section>
 </div>
 <figure class="panel schematic" aria-labelledby="wire-title">
-<div class="heading"><h2 id="wire-title">Starting circuit wiring</h2><div class="key" aria-label="Electrical diagram legend"><span style="--swatch:var(--blue)">Control current</span><span style="--swatch:var(--amber)">Motor current</span><span class="voltage">Voltage present</span><span style="--swatch:#778c9d">Inactive</span></div></div>
-<div class="schematic-scroll"><canvas id="wiring" role="img" aria-label="Battery positive splits into a direct B terminal cable and a fused ignition and relay feed. The ignition START contact and park or neutral switch control the relay coil. Relay contacts supply S. The hold-in winding grounds through the starter case. The pull-in winding connects S to the motor terminal. The main contacts connect B to the motor terminal during cranking. Engine ground returns current to battery negative."></canvas></div>
-<figcaption>The heavy battery cable feeds <strong>B / 30</strong> directly. The fuse box supplies the ignition switch and starter relay. The relay sends the 12 V start signal to <strong>S / 50</strong>. Terminal voltages are illustrative.</figcaption>
+<div class="heading"><h2 id="wire-title">Starting circuit wiring</h2><div class="key" aria-label="Electrical diagram legend"><span class="network">CAN message</span><span style="--swatch:var(--blue)">Control and solenoid feed</span><span style="--swatch:var(--amber)">Motor current</span><span class="voltage">Voltage present</span><span style="--swatch:#778c9d">Inactive</span></div></div>
+<div class="schematic-scroll" tabindex="0" role="region" aria-label="Scrollable starting circuit diagram"><canvas id="wiring" role="img" aria-label="The ignition START contact signals the body control module. The BCM sends a crank request over CAN to the engine control module. A grounded Park/Neutral input permits the ECM to supply 12 volts to starter relay terminal 86. The relay connects the fused battery feed at terminal 30 to terminal 87 and the starter solenoid S terminal. A separate heavy battery cable feeds starter terminal B. The solenoid contacts connect B to M for cranking."></canvas></div>
+<figcaption>The ignition switch signals the BCM, and the BCM sends the crank request over CAN. In Park/Neutral, the ECM sends 12 V to the relay coil. The relay feeds <strong>S / 50</strong> from its fused B+ supply. The starter motor draws cranking current through the separate cable at <strong>B / 30</strong>. This is a simplified GM-style example.</figcaption>
 </figure>
-<p class="source">Generic circuit and starter construction. Reference <a href="https://mail.xsocam.com/downloads/mr2/Toyota%20Technical%20Training/Electrical/elec04.pdf">Toyota Technical Training, The Starting System</a>.</p>
+<p class="source">References for module control and starter construction. <a href="https://charm.li/GMC/2013/Savana%201500%20AWD%20V8-5.3L/Repair%20and%20Diagnosis/Starting%20and%20Charging/Starting%20System/Testing%20and%20Inspection/Starter%20Solenoid%20Does%20Not%20Click/">GMC Savana service information</a> · <a href="https://mail.xsocam.com/downloads/mr2/Toyota%20Technical%20Training/Electrical/elec04.pdf">Toyota Technical Training, The Starting System</a></p>
 </main>
 <script>
 "use strict";
@@ -76,172 +92,369 @@ main{max-width:1450px;margin:auto;padding:29px clamp(14px,3.3vw,48px) 42px}
 const get = id => document.getElementById(id);
 const reducedMotion = matchMedia("(prefers-reduced-motion: reduce)");
 const startHoldMs = 3000;
-const runningFlywheelSpeed = 2.35;
+const pullTime = .83;
+const retractTime = .49;
+const ringTeeth = 68;
+const pinionTeeth = 10;
+const gearRatio = ringTeeth / pinionTeeth;
+const crankRPM = 200;
+const idleRPM = 800;
+const unloadedRPM = 4000;
+const meshTravel = .28;
+const visualRadiansPerRPM = 8.3 / (crankRPM * gearRatio);
+
 const phases = {
   idle: {
-    title: "At rest", status: "Pinion retracted", b: "12.6", s: "0.0", m: "0.0",
-    copy: "The battery cable keeps B / 30 live. The main contacts are open and the return spring holds the pinion away from the ring gear."
+    title: "At rest", status: "Pinion retracted",
+    copy: "The main contacts are open. The battery cable keeps B / 30 live and the spring holds the pinion away from the ring gear."
   },
   blocked: {
-    title: "Start inhibited", status: "Pinion retracted", b: "12.6", s: "0.0", m: "0.0",
-    copy: "The ignition switch sends a START request. The open park/neutral switch interrupts the relay coil circuit, so terminal S receives no supply."
+    title: "Start inhibited", status: "Pinion retracted",
+    copy: "The BCM sends the crank request. The ECM sees the transmission is in gear and leaves the relay driver off. Terminal S receives no supply."
   },
   pull: {
-    title: "Both solenoid windings energized", status: "Pinion advancing", b: "12.2", s: "12.2", m: "2.0",
-    copy: "The pull-in winding grounds through the motor. The hold-in winding grounds at the starter case. The plunger moves the shift fork and the pinion starts to mesh."
+    title: "Both solenoid windings energized", status: "Pinion advancing",
+    copy: "The hold-in winding grounds at the starter case. Pull-in current flows through the motor, and the plunger operates the shift fork."
   },
   crank: {
-    title: "Main contacts closed", status: "Pinion engaged · flywheel turning", b: "10.6", s: "10.6", m: "10.6",
-    copy: "Full cranking current passes from B to M. S and M are at nearly the same voltage, so pull-in current stops. The hold-in winding keeps the pinion engaged."
+    title: "Starter cranking the engine", status: "Pinion engaged · starter driving",
+    copy: "The main contacts close. The clutch locks so the armature drives the pinion. The ring gear turns in the opposite direction at 1/6.8 of pinion speed."
+  },
+  overrun: {
+    title: "Overrunning clutch freewheels", status: "Engine caught · pinion still engaged",
+    copy: "Combustion speeds up the flywheel. The ring gear drives the pinion faster than the armature, so the one-way clutch freewheels. Release START to retract the pinion."
   },
   release: {
-    title: "Magnetic fields oppose", status: "Key released · contacts still closed", b: "10.6", s: "6.7", m: "10.6",
+    title: "Magnetic fields oppose", status: "Key released · contacts still closed",
     copy: "The relay opens. For an instant, M feeds backward through the pull-in winding and then through the hold-in winding to ground. The opposing fields let the spring take over."
   },
   return: {
-    title: "Main contacts open", status: "Spring retracting pinion", b: "12.6", s: "0.0", m: "0.0",
-    copy: "The battery feed to the motor opens and both windings lose current. The return spring moves the fork back and pulls the pinion out of the flywheel ring gear."
+    title: "Main contacts open", status: "Spring retracting pinion",
+    copy: "The motor feed opens. The return spring moves the fork back and pulls the pinion out of the flywheel ring gear."
   },
   running: {
-    title: "Engine running", status: "Pinion retracted · flywheel turning", b: "12.6", s: "0.0", m: "0.0",
-    copy: "The engine keeps the flywheel turning. The pinion is retracted and the starter motor is off. Select OFF to shut down the engine."
+    title: "Engine running", status: "Pinion retracted · flywheel turning",
+    copy: "The engine keeps the flywheel turning. The starter is off and the pinion is clear of the ring gear. Select OFF to stop the engine."
+  },
+  cableStall: {
+    title: "Pinion engaged, engine stationary", status: "High B+ cable resistance · no crank",
+    copy: "The separate START feed moves the pinion into mesh. The high-resistance battery cable drops most of the supply under load. Motor current is too low to turn the engine."
+  },
+  strapClick: {
+    title: "Solenoid click, no crank", status: "Corroded motor strap · no engagement",
+    copy: "Corrosion at the M-to-motor strap restricts the pull-in winding’s return through the motor. The plunger ticks, but it lacks the force to close the main contacts."
+  },
+  openPull: {
+    title: "Pull-in circuit open", status: "Pinion stays retracted",
+    copy: "The hold-in winding has current. The open pull-in winding cannot move the plunger, so the main contacts stay open and the motor receives no current."
+  },
+  driveSlip: {
+    title: "Starter drive slips under load", status: "Pinion engaged · clutch slipping",
+    copy: "The pinion meshes with the ring gear and the main contacts close. The one-way clutch slips when the armature applies torque. The armature spins fast while the engaged pinion and flywheel stay still."
   }
 };
 const controls = {
   off: get("key-off"), run: get("key-run"), start: get("key-start"),
-  gear: get("gear"), cutaway: get("cutaway"), labels: get("label-toggle"),
+  gear: get("gear"), fault: get("fault"), cutaway: get("cutaway"), labels: get("label-toggle"),
   steps: [...document.querySelectorAll("[data-step]")]
 };
+const phaseAtStart = { normal: "pull", cable: "pull", strap: "strapClick", winding: "openPull", slip: "pull" };
+const phaseAfterPull = { normal: "crank", cable: "cableStall", slip: "driveSlip" };
+const contactPhases = new Set(["crank", "overrun", "release", "cableStall", "driveSlip"]);
+const number = new Intl.NumberFormat("en-CA");
 let key = "off";
 let phase = "idle";
 let elapsed = 0;
 let inspected = false;
 let travel = 0;
 let motorAngle = 0;
+let pinionAngle = 0;
 let flyAngle = 0;
 let returnFrom = 1;
 let startHeldAt = null;
 let engineRunning = false;
+let engineAcceleration = 0;
+let electrical;
+let audioContext;
+
+const stopped = {flywheel:0,pinion:0,armature:0};
+let speeds = stopped;
+let returnSpeeds = stopped;
+
+function calculateCircuit() {
+  const fault=controls.fault.value;
+  const crankRequest=key==="start";
+  const parkNeutral=controls.gear.value==="park";
+  const relay=crankRequest && parkNeutral;
+  const main=contactPhases.has(phase);
+  const cableR=fault==="cable"?.855:.0015;
+  const strapR=fault==="strap"?1.50:.002;
+  const motorR=.042+strapR;
+  const emf=phase==="crank" || phase==="release" ? 4.5 : phase==="overrun" || phase==="driveSlip" ? 10.2 : 0;
+
+  // Nodal model at S and M, including the battery's internal resistance.
+  // M is the solenoid stud. The external strap connects it to the motor field.
+  const batteryOpen=12.6, batteryR=.012;
+  const controlG=relay ? 1/.027 : 0;
+  const cableG=main ? 1/cableR : 0;
+  const pullG=fault==="winding" ? 0 : 1/.36;
+  const holdG=1/1.4;
+  const motorG=1/motorR;
+  const sG=controlG+holdG+pullG, mG=cableG+motorG+pullG;
+  const determinant=sG*mG-pullG*pullG;
+  function terminals(battery) {
+    const toS=battery*controlG, toM=battery*cableG+emf*motorG;
+    return {s:(toS*mG+toM*pullG)/determinant, m:(toM*sG+toS*pullG)/determinant};
+  }
+  function batteryCurrent(battery,{s,m}) {
+    return controlG*(battery-s)+cableG*(battery-m);
+  }
+  const intercept=batteryCurrent(0,terminals(0));
+  const slope=batteryCurrent(1,terminals(1))-intercept;
+  const battery=(batteryOpen-batteryR*intercept)/(1+batteryR*slope);
+  const {s,m}=terminals(battery);
+  const cableCurrent=cableG*(battery-m);
+  const b=battery-cableCurrent*cableR;
+  const motorCurrent=motorG*(m-emf);
+  return {b,s,m,crankRequest,parkNeutral,relay,main,motorCurrent,cableCurrent,pullCurrent:pullG*(s-m),holdCurrent:s*holdG,cableDrop:battery-b,strapDrop:motorCurrent*strapR};
+}
+
+function updateMeters() {
+  for (const [id,value,unit] of [
+    ["terminal-b",electrical.b,"V"],["terminal-s",electrical.s,"V"],["terminal-m",electrical.m,"V"],
+    ["motor-current",electrical.motorCurrent,"A"],["cable-drop",electrical.cableDrop,"V"],
+    ["strap-drop",electrical.strapDrop,"V"]
+  ]) {
+    const reading=get(id);
+    reading.textContent=Math.max(0,value).toFixed(1)+" "+unit;
+    reading.dataset.active=value>=.05;
+  }
+}
 
 function showPhase(next) {
-  phase = next;
-  elapsed = 0;
-  const info = phases[next];
-  get("phase-title").textContent = info.title;
-  const runningDuringReturn = engineRunning && next === "return";
-  get("phase-copy").textContent = runningDuringReturn
-    ? "The starter motor loses power and the spring retracts the pinion. The engine keeps the flywheel turning."
+  phase=next;
+  elapsed=0;
+  electrical=calculateCircuit();
+  updateMeters();
+  const info=phases[next];
+  const runningDuringReturn=engineRunning && next==="return";
+  get("phase-title").textContent=info.title;
+  get("phase-copy").textContent=runningDuringReturn
+    ? "Starter current stops and the spring retracts the pinion. The clutch freewheels until the teeth clear. The engine keeps turning the flywheel."
     : info.copy;
-  const mechanical = get("mechanical-status");
-  mechanical.dataset.mode = next;
-  mechanical.lastElementChild.textContent = runningDuringReturn ? "Pinion retracting · engine running" : info.status;
-  for (const terminal of ["b", "s", "m"]) {
-    const reading = get("terminal-" + terminal);
-    reading.textContent = info[terminal] + " V";
-    reading.dataset.active = Number(info[terminal]) > 0;
+  const mechanical=get("mechanical-status");
+  mechanical.dataset.mode=next;
+  mechanical.lastElementChild.textContent=runningDuringReturn ? "Pinion retracting · engine running" : info.status;
+  for (const position of ["off","run","start"]) {
+    controls[position].setAttribute("aria-pressed",String(key===position));
   }
-  for (const position of ["off", "run", "start"]) {
-    controls[position].setAttribute("aria-pressed", String(key === position));
-  }
-  controls.start.disabled = engineRunning;
+  controls.start.disabled=engineRunning && key!=="start";
   for (const button of controls.steps) {
-    button.setAttribute("aria-pressed", String(inspected && button.dataset.step === next));
+    button.disabled=controls.fault.value!=="normal";
+    button.setAttribute("aria-pressed",String(inspected && button.dataset.step===next));
+  }
+}
+
+function clickSolenoid() {
+  const Audio=window.AudioContext || window.webkitAudioContext;
+  if (!Audio) return;
+  try {
+    audioContext ||= new Audio();
+    if (audioContext.state==="suspended") audioContext.resume().catch(()=>{});
+    const now=audioContext.currentTime;
+    const click=audioContext.createOscillator();
+    const gain=audioContext.createGain();
+    click.type="triangle";
+    click.frequency.setValueAtTime(530,now);
+    click.frequency.exponentialRampToValueAtTime(110,now+.055);
+    gain.gain.setValueAtTime(.17,now);
+    gain.gain.exponentialRampToValueAtTime(.001,now+.06);
+    click.connect(gain).connect(audioContext.destination);
+    click.start(now);
+    click.stop(now+.07);
+  } catch (error) {
+    // The visual plunger movement also represents the click.
+    console.debug(error);
   }
 }
 
 function start() {
-  if (engineRunning || (key === "start" && !inspected)) return;
-  const alreadyEngaged = travel > .98 && (phase === "crank" || phase === "release");
-  const inGear = controls.gear.value === "drive";
-  key = "start";
-  inspected = false;
-  startHeldAt = inGear ? null : performance.now();
-  showPhase(inGear ? "blocked" : alreadyEngaged ? "crank" : "pull");
-  if (phase === "pull") elapsed = Math.min(travel, .95) * .83;
+  if (engineRunning || (key==="start" && !inspected)) return;
+  const fault=controls.fault.value;
+  const selectedPhase=phaseAtStart[fault];
+  const alreadyEngaged=travel>.98 && contactPhases.has(phase);
+  const inGear=controls.gear.value==="drive";
+  key="start";
+  inspected=false;
+  startHeldAt=inGear ? null : performance.now();
+  showPhase(inGear ? "blocked" : alreadyEngaged ? phaseAfterPull[fault] : selectedPhase);
+  if (phase==="pull") elapsed=Math.min(travel,.95)*pullTime;
+  if (phase==="strapClick") clickSolenoid();
+}
+
+function retract() {
+  returnFrom=travel;
+  returnSpeeds=speeds;
+  showPhase("return");
 }
 
 function setKey(next) {
-  const priorPhase = phase;
-  startHeldAt = null;
-  inspected = false;
-  key = next;
-  if (next === "off") engineRunning = false;
-  if ((priorPhase === "crank" || priorPhase === "release") && !engineRunning) {
+  const priorPhase=phase;
+  startHeldAt=null;
+  inspected=false;
+  key=next;
+  if (next==="off") engineRunning=false;
+  if ((priorPhase==="crank" || priorPhase==="release") && !engineRunning) {
     showPhase("release");
-  } else if (priorPhase === "pull" || priorPhase === "crank" || priorPhase === "return") {
-    returnFrom = travel;
-    showPhase("return");
+  } else if (travel>0) {
+    retract();
   } else {
-    travel = 0;
+    travel=0;
     showPhase(engineRunning ? "running" : "idle");
   }
 }
 
-function stop(completed = false) {
-  if (key !== "start" || inspected) return;
-  engineRunning = completed && startHeldAt !== null && performance.now() - startHeldAt >= startHoldMs;
+function catchEngine() {
+  engineRunning=true;
+  engineAcceleration=0;
+  showPhase("overrun");
+}
+
+function stop(completed=false) {
+  if (key!=="start" || inspected) return;
+  if (completed && phase==="crank" && startHeldAt!==null && performance.now()-startHeldAt>=startHoldMs) {
+    catchEngine();
+  }
   setKey("run");
 }
 
-controls.off.addEventListener("click", () => setKey("off"));
-controls.run.addEventListener("click", () => setKey("run"));
-controls.start.addEventListener("pointerdown", event => {
-  if (event.button !== 0 || !event.isPrimary) return;
+function resetDemo() {
+  engineRunning=false;
+  engineAcceleration=0;
+  startHeldAt=null;
+  inspected=false;
+  key="off";
+  travel=0;
+  speeds=returnSpeeds=stopped;
+  showPhase("idle");
+}
+
+controls.off.addEventListener("click",()=>setKey("off"));
+controls.run.addEventListener("click",()=>setKey("run"));
+controls.fault.addEventListener("change",resetDemo);
+controls.start.addEventListener("pointerdown",event=>{
+  if (event.button!==0 || !event.isPrimary) return;
   controls.start.setPointerCapture(event.pointerId);
   start();
 });
-controls.start.addEventListener("pointerup", event => { if (event.isPrimary) stop(true); });
-for (const event of ["pointercancel", "lostpointercapture", "blur"]) {
-  controls.start.addEventListener(event, () => stop());
+controls.start.addEventListener("pointerup",event=>{if(event.isPrimary) stop(true);});
+for (const event of ["pointercancel","lostpointercapture","blur"]) {
+  controls.start.addEventListener(event,()=>stop());
 }
-const startKeys = [" ", "Enter"];
-controls.start.addEventListener("keydown", event => {
+const startKeys=[" ","Enter"];
+controls.start.addEventListener("keydown",event=>{
   if (!startKeys.includes(event.key)) return;
   event.preventDefault();
   if (!event.repeat) start();
 });
-controls.start.addEventListener("keyup", event => {
+controls.start.addEventListener("keyup",event=>{
   if (!startKeys.includes(event.key)) return;
   event.preventDefault();
   stop(true);
 });
-controls.start.addEventListener("click", event => {
-  if (event.detail === 0 && key !== "start" && !engineRunning) {
-    controls.steps.find(button => button.dataset.step === "crank").click();
+controls.start.addEventListener("click",event=>{
+  if (event.detail!==0 || key==="start" || engineRunning) return;
+  start();
+  if (phase==="blocked") return;
+  if (phase==="pull") {
+    travel=1;
+    alignPinion();
+    showPhase(phaseAfterPull[controls.fault.value]);
   }
+  inspected=true;
 });
-window.addEventListener("blur", () => stop());
-document.addEventListener("visibilitychange", () => { if (document.hidden) stop(); });
-controls.gear.addEventListener("change", () => {
-  if (key === "start" && controls.gear.value === "drive") {
-    startHeldAt = null;
-    travel = 0;
-    showPhase("blocked");
-  } else if (phase === "blocked" && key === "start") {
-    if (inspected) {
-      travel = .76;
-      showPhase("pull");
-    } else {
-      startHeldAt = performance.now();
-      showPhase("pull");
+window.addEventListener("blur",()=>stop());
+document.addEventListener("visibilitychange",()=>{if(document.hidden) stop();});
+
+controls.gear.addEventListener("change",()=>{
+  if (key!=="start") {
+    electrical=calculateCircuit();
+    return;
+  }
+  if (controls.gear.value==="drive") {
+    if (engineRunning) {
+      setKey("run");
+      return;
     }
+    startHeldAt=null;
+    travel=0;
+    showPhase("blocked");
+  } else if (phase==="blocked") {
+    startHeldAt=performance.now();
+    showPhase(phaseAtStart[controls.fault.value]);
   }
 });
 for (const button of controls.steps) {
-  button.addEventListener("click", () => {
-    const step = button.dataset.step;
-    startHeldAt = null;
-    engineRunning = false;
-    inspected = true;
-    key = step === "pull" || step === "crank" ? "start" : step === "idle" ? "off" : "run";
-    if (key === "start" && controls.gear.value === "drive") {
-      travel = 0;
+  button.addEventListener("click",()=>{
+    const step=button.dataset.step;
+    startHeldAt=null;
+    engineRunning=false;
+    inspected=true;
+    key=["pull","crank","overrun"].includes(step) ? "start" : step==="idle" ? "off" : "run";
+    if (key==="start" && controls.gear.value==="drive") {
+      travel=0;
       showPhase("blocked");
       return;
     }
-    travel = { idle: 0, pull: .76, crank: 1, release: 1, return: .47 }[step];
+    travel={idle:0,pull:.24,crank:1,overrun:1,release:1,return:.47}[step];
+    if (travel>.98) alignPinion();
     showPhase(step);
   });
+}
+
+function driveSpeeds() {
+  const loadedRPM=crankRPM*gearRatio;
+  const engineRPM=crankRPM+(idleRPM-crankRPM)*engineAcceleration;
+  if (phase==="pull" && travel<meshTravel) return {flywheel:0,pinion:250,armature:250};
+  if (phase==="crank") return {flywheel:crankRPM,pinion:loadedRPM,armature:loadedRPM};
+  if (phase==="overrun") {
+    const flywheel=inspected ? idleRPM : engineRPM;
+    const armature=inspected ? unloadedRPM : loadedRPM+(unloadedRPM-loadedRPM)*engineAcceleration;
+    return {flywheel,pinion:flywheel*gearRatio,armature};
+  }
+  if (phase==="driveSlip") return {flywheel:0,pinion:0,armature:unloadedRPM};
+  if (phase==="release") return {flywheel:crankRPM*.68,pinion:loadedRPM*.68,armature:loadedRPM*.68};
+  if (phase==="running") return {flywheel:engineRPM,pinion:0,armature:0};
+  if (phase==="return" && !inspected) {
+    const remaining=Math.max(0,1-elapsed/retractTime);
+    if (engineRunning) {
+      const pinion=engineRPM*gearRatio*Math.min(1,travel/meshTravel);
+      return {flywheel:engineRPM,pinion,armature:returnSpeeds.armature*Math.max(0,1-elapsed/.22)};
+    }
+    const flywheel=key==="run" ? returnSpeeds.flywheel*remaining : 0;
+    return {flywheel,pinion:returnSpeeds.pinion*remaining,armature:returnSpeeds.armature*remaining};
+  }
+  return stopped;
+}
+
+function clutchIsOverrunning() {
+  return phase==="overrun" || (engineRunning && phase==="return" && travel>meshTravel);
+}
+
+function updateSpeedReadouts() {
+  for (const name of ["flywheel","pinion","armature"]) {
+    const reading=get("rpm-"+name);
+    const value=number.format(Math.round(speeds[name]))+" RPM";
+    if (reading.textContent!==value) reading.textContent=value;
+  }
+  const freewheeling=clutchIsOverrunning();
+  const locking=phase==="crank" || phase==="release" || phase==="cableStall";
+  const reading=get("clutch-state");
+  const state=freewheeling?"Freewheeling":locking?"Locked · starter drive":phase==="driveSlip"?"Slipping · no drive torque":"No torque transfer";
+  if (reading.textContent!==state) {
+    reading.textContent=state;
+    reading.dataset.state=freewheeling?"overrun":phase==="driveSlip"?"slipping":"";
+  }
 }
 
 const tau = 2 * Math.PI;
@@ -710,18 +923,23 @@ function createCutaway(canvas, gl) {
     }
     tube([[0,0,-.24],[0,0,.24]],.077,steel,14);
   });
-  mesh("pinion",({cyl,teeth,sleeve}) => {
+  mesh("clutchInput",({cyl,sleeve,tube}) => {
     const center=[0,0,0];
     cyl(.04,.54,.326,center,steel,.055);
     cyl(.12,.39,.337,center,iron,.026);
     cyl(.43,.56,.250,center,polished,.02);
     sleeve(.52,.58,.282,.202,center,bright);
+    tube([[.16,.339,0],[.33,.339,0]],.016,brass,8);
+  });
+  mesh("pinion",({cyl,teeth,sleeve,tube}) => {
+    const center=[0,0,0];
     cyl(.55,1.02,.181,center,steel,.019);
     cyl(1.00,1.33,.274,center,iron,.018);
-    teeth(10,.253,.337,1.03,1.33,bright,.195);
+    teeth(pinionTeeth,.253,.337,1.03,1.33,bright,.195);
     sleeve(1.31,1.36,.139,.102,center,brass);
+    tube([[.79,.184,0],[.97,.184,0]],.015,brass,8);
   });
-  mesh("ring",({profile,sleeve,teeth,cyl}) => {
+  mesh("ring",({profile,sleeve,teeth,cyl,tube}) => {
     const center=[0,0,0];
     profile([[-.15,0],[-.15,1.84],[-.13,1.915],[.13,1.915],[.14,1.82],[.086,1.78],[.086,.68],[.16,.62],[.182,.58],[.182,0]],center,steel);
     sleeve(.065,.094,1.78,.83,center,cast);
@@ -733,7 +951,8 @@ function createCutaway(canvas, gl) {
     cyl(.065,.24,.343,center,polished);
     cyl(.23,.246,.247,center,dark,.006);
     sleeve(.11,.164,1.976,1.833,center,iron);
-    teeth(68,1.966,2.062,-.143,.174,polished,1.872);
+    teeth(ringTeeth,1.966,2.062,-.143,.174,polished,1.872);
+    tube([[.106,1.51,.01],[.106,1.75,.01]],.027,brass,8);
     for(let i=0;i<8;i++) {
       const a=i*tau/8,origin=[0,.46*Math.cos(a),.46*Math.sin(a)];
       sleeve(.175,.203,.096,.063,origin,steel);
@@ -791,17 +1010,21 @@ function createCutaway(canvas, gl) {
       if (!controls.cutaway.checked) draw("covers");
       if (software) software.saveBackground();
     }
-    const energized=phase==="pull" || phase==="crank" || phase==="release";
-    const main=phase==="crank" || phase==="release";
+    const energized=electrical.holdCurrent>.5;
+    const pullActive=Math.abs(electrical.pullCurrent)>.55;
+    const motorPowered=electrical.motorCurrent>.5;
+    const main=electrical.main;
+    const glowMotor=!motorPowered ? neutral : main ? [.14,.058,.013] : [.025,.038,.064];
     draw("ring",ringCenter,flyAngle);
-    draw("field",undefined,0,0,main?[.14,.058,.013]:phase==="pull"?[.025,.038,.064]:neutral);
-    draw("armature",motor,motorAngle,0,main?[.094,.028,.004]:neutral);
-    draw("pullIn",undefined,0,0,phase==="pull"?amber:phase==="release"?[.25,.035,.012]:neutral);
+    draw("field",undefined,0,0,glowMotor);
+    draw("armature",motor,motorAngle,0,glowMotor);
+    draw("pullIn",undefined,0,0,!pullActive?neutral:electrical.pullCurrent>0?amber:[.25,.035,.012]);
     draw("holdIn",undefined,0,0,energized?blue:neutral);
     draw(springs[Math.round(16*travel)],[-.39*travel,0,0]);
     draw("plunger",[-.39*travel,0,0]);
     draw("fork",[.25,.27,0],0,.48*travel);
-    draw("pinion",[.38*travel,axisY,0],motorAngle);
+    draw("clutchInput",[.38*travel,axisY,0],motorAngle,0,phase==="driveSlip"?[.24,.056,.022]:neutral);
+    draw("pinion",[.38*travel,axisY,0],pinionAngle);
     if (software) software.present();
 
     labels.setTransform(labelCanvas.width/1000,0,0,labelCanvas.height/475,0,0);
@@ -835,28 +1058,45 @@ function createCutaway(canvas, gl) {
     pointer("M / C",174,67,[-1.98,1.82,.31],"left","#ffd793");
     if (controls.cutaway.checked) {
       pointer("Main contacts",188,108,[-1.95,1.17,.26]);
-      pointer("Pull-in winding",457,28,[-.95,1.14,.407],"left",phase==="pull"?"#ffcf7e":"#e5ba9d");
+      pointer("Pull-in winding",457,28,[-.95,1.14,.407],"left",pullActive?"#ffcf7e":"#e5ba9d");
       pointer("Hold-in winding",585,47,[-.14,1.21,.44],"left",energized?"#9ae9ff":"#e5ba9d");
       pointer("Plunger & spring",742,69,[-.34-.39*travel,1.19,.18],"left");
       pointer("Shift fork",654,129,[.29,.49,.18],"left");
-      pointer("Brushes & commutator",73,294,[-3.78,-.09,.24]);
+      if (controls.fault.value==="strap") {
+        pointer("Corroded motor strap",75,294,[-1.64,.88,.64],"left","#ff9a80");
+      } else {
+        pointer("Brushes & commutator",73,294,[-3.78,-.09,.24]);
+      }
       pointer("Armature windings",180,350,[-2.72,-.49,.53],"left",main?"#ffcf7e":"#e5ba9d");
       pointer("Field windings",337,398,[-1.93,-.86,.58],"left",main?"#ffcf7e":"#e5ba9d");
-      pointer("Overrunning clutch",485,431,[.31+.38*travel,-.42,.31],"left");
+      const overrunning=clutchIsOverrunning();
+      const slipping=phase==="driveSlip";
+      const clutchLabel=overrunning?"Clutch freewheeling":slipping?"Clutch slipping":"Overrunning clutch";
+      const clutchAccent=overrunning?"#9ae9ff":slipping?"#ff9a80":"#dfe9f0";
+      pointer(clutchLabel,485,431,[.31+.38*travel,-.42,.31],"left",clutchAccent);
     } else {
       pointer("Solenoid",414,47,[-.49,1.48,.35]);
       pointer("Starter motor",87,350,[-3.45,-.60,.78]);
     }
     pointer("S / 50",562,88,[-.38,1.68,-.48],"left","#9ae9ff");
-    pointer("Drive pinion",810,111,[1.20+.38*travel,-.16,.125],"left",main?"#ffcf7e":"#dfe9f0");
+    pointer("Drive pinion",810,111,[1.20+.38*travel,-.16,.125],"left",speeds.pinion>0?"#ffcf7e":"#dfe9f0");
     pointer("Flywheel ring gear",964,351,[1.71,-2.91,-.60],"right");
   }
   return render;
 }
 
 const pinionMeshAngle=Math.atan2(ringCenter[2],ringCenter[1]-axisY);
-motorAngle=pinionMeshAngle-.48*tau/10;
+const meshPinionAngle=pinionMeshAngle-.48*tau/pinionTeeth;
+pinionAngle=motorAngle=meshPinionAngle;
 flyAngle=pinionMeshAngle+Math.PI;
+
+function alignPinion() {
+  const toothPitch=tau/pinionTeeth;
+  const offset=(flyAngle-(pinionMeshAngle+Math.PI))*gearRatio + pinionAngle-meshPinionAngle;
+  const correction=offset-Math.round(offset/toothPitch)*toothPitch;
+  pinionAngle-=correction;
+  motorAngle-=correction;
+}
 let modelCanvas=get("model");
 const modelFallback=get("model-fallback");
 
@@ -895,7 +1135,9 @@ let model=initializeCutaway();
 
 const wiring=get("wiring");
 const ctx=wiring.getContext("2d");
-const circuitColor={ inactive:"#708395",live:"#ed9c80",control:"#7cdff6",motor:"#ffcb76" };
+const circuitWidth=1300;
+const circuitHeight=488;
+const circuitColor={ inactive:"#708395",live:"#ed9c80",control:"#7cdff6",motor:"#ffcb76",fault:"#ff9b86",data:"#c3afff" };
 function drawCircuit(time) {
   const pixelScale=Math.min(devicePixelRatio || 1,1.75);
   const width=Math.round(wiring.clientWidth*pixelScale),height=Math.round(wiring.clientHeight*pixelScale);
@@ -904,18 +1146,17 @@ function drawCircuit(time) {
     wiring.width=width;
     wiring.height=height;
   }
-  ctx.setTransform(width/1120,0,0,height/378,0,0);
-  ctx.clearRect(0,0,1120,378);
+  ctx.setTransform(width/circuitWidth,0,0,height/circuitHeight,0,0);
+  ctx.clearRect(0,0,circuitWidth,circuitHeight);
   ctx.lineCap="round";
   ctx.lineJoin="round";
-  const keyClosed=key==="start";
-  const park=controls.gear.value==="park";
-  const relay=phase==="pull" || phase==="crank";
-  const main=phase==="crank" || phase==="release";
-  const release=phase==="release";
+  const {crankRequest,parkNeutral,relay,main,pullCurrent,holdCurrent,motorCurrent}=electrical;
+  const fault=controls.fault.value;
+  const reversePull=pullCurrent<-.55;
+  const pull=Math.abs(pullCurrent)>.55?"control":"inactive";
+  const hold=holdCurrent>.5?"control":"inactive";
   const control=relay?"control":"inactive";
-  const slowMotor=phase==="pull";
-  const motor=main?"motor":slowMotor?"control":"inactive";
+  const motor=motorCurrent>.5?(main?"motor":"control"):"inactive";
 
   function label(s,x,y,{size=14,align="center",color="#e3ecf3",weight=600}={}) {
     ctx.font=weight+" "+size+"px system-ui";
@@ -938,15 +1179,15 @@ function drawCircuit(time) {
     ctx.beginPath();
     ctx.moveTo(...points[0]);
     for (const point of points.slice(1)) ctx.lineTo(...point);
-    ctx.setLineDash(mode==="live"?[6,5]:[]);
+    ctx.setLineDash(mode==="live"?[6,5]:mode==="data"?[7,4]:[]);
     ctx.lineDashOffset=0;
     ctx.strokeStyle=circuitColor[mode];
     ctx.lineWidth=width;
     ctx.stroke();
-    if (flow && !reducedMotion.matches && (mode==="control" || mode==="motor")) {
+    if (flow && !reducedMotion.matches && (mode==="control" || mode==="motor" || mode==="data")) {
       ctx.setLineDash([3,15]);
       ctx.lineDashOffset=-(time/(mode==="motor"?38:50))%18;
-      ctx.strokeStyle=mode==="motor"?"#fff3c9":"#dafbff";
+      ctx.strokeStyle=mode==="motor"?"#fff3c9":mode==="data"?"#f5edff":"#dafbff";
       ctx.lineWidth=width+1.3;
       ctx.stroke();
     }
@@ -981,60 +1222,126 @@ function drawCircuit(time) {
     terminal(x1,y,mode,true);
     terminal(x2,y,output,true);
   }
+  function resistor(x1,y1,x2,y2) {
+    const dx=x2-x1,dy=y2-y1,length=Math.hypot(dx,dy);
+    const points=[[x1,y1]];
+    for(let i=1;i<8;i++){
+      const t=i/8, offset=(i%2?1:-1)*4.5;
+      points.push([x1+dx*t-dy/length*offset,y1+dy*t+dx/length*offset]);
+    }
+    points.push([x2,y2]);
+    line(points,"fault",2.6,false);
+  }
   function ground(x,y,mode) {
     line([[x,y],[x,y+7]],mode,2,false);
     for (let i=0;i<3;i++) line([[x-9+i*3,y+7+i*4],[x+9-i*3,y+7+i*4]],mode,1.7,false);
   }
 
-  region(139,116,195,91,"Fuse box");
-  region(543,99,123,161,"Starter relay");
-  region(747,29,344,291,"Starter assembly");
+  region(143,109,220,167,"Fuse box");
+  region(484,200,119,131,"BCM");
+  region(666,200,135,131,"ECM / PCM");
+  region(818,108,101,207,"Starter relay");
+  region(927,29,344,385,"Starter assembly");
 
-  // The upstream splice feeds the main cable and the fuse box separately.
-  line([[65,151],[65,65],[111,65]],main?"motor":relay?"control":"live",4);
-  line([[111,65],[801,65],[845,65]],main?"motor":"live",4);
-  line([[111,65],[111,155],[155,155],[165,155]],relay?"control":"live");
-  fuse(165,226,155,relay?"control":"live","Fusible link");
-  line([[226,155],[251,155]],relay?"control":"live");
-  fuse(251,312,155,relay?"control":"live","START fuse");
-  line([[312,155],[344,155]],relay?"control":"live");
-  terminal(111,65,main?"motor":relay?"control":"live");
-  terminal(344,155,relay?"control":"live");
-  label("Direct battery cable",404,48,{color:"#ffbea1",size:13});
-  label("12 V",76,118,{size:13,align:"left"});
-  label("battery",76,135,{size:13,align:"left"});
-  label("+",50,156,{size:17,color:"#f3ae95"});
-  label("−",50,192,{size:17});
-  line([[65,151],[65,164]],main?"motor":relay?"control":"live",3);
-  line([[46,165],[84,165]],main?"motor":relay?"control":"live",3,false);
-  line([[54,187],[76,187]],"inactive",3,false);
-  line([[65,343],[65,187]],main?"motor":relay?"control":"inactive",3);
+  // Direct battery cable and fused branches meet only at the battery splice.
+  const supply=main?"motor":crankRequest?"control":"live";
+  const ignitionFeed=crankRequest?"control":"live";
+  const relayFeed=relay?"control":"live";
+  const startSignal=crankRequest?"control":"inactive";
+  const network=crankRequest?"data":"inactive";
+  const starterFeed=relay?"control":electrical.s>.5?"live":"inactive";
+  line([[65,188],[65,65],[111,65]],supply,4);
+  const cableMode=main?"motor":"live";
+  if (fault==="cable") {
+    line([[111,65],[528,65]],cableMode,4);
+    resistor(528,65,574,65);
+    line([[574,65],[981,65],[1025,65]],cableMode,4);
+    label("High cable resistance",552,87,{color:circuitColor.fault,size:12});
+  } else {
+    line([[111,65],[981,65],[1025,65]],cableMode,4);
+  }
+  label("Direct battery cable",405,45,{color:"#ffbea1",size:13});
+  line([[111,65],[111,151],[165,151]],ignitionFeed);
+  fuse(165,226,151,ignitionFeed,"Fusible link");
+  line([[226,151],[251,151]],ignitionFeed);
+  line([[251,151],[269,151]],relayFeed);
+  fuse(269,346,151,relayFeed,"Starter relay fuse");
+  line([[346,151],[841,151]],relayFeed);
+  terminal(111,65,supply);
 
-  const feed=relay?"control":"live";
-  line([[344,155],[344,224],[368,224]],feed);
-  sw(368,420,224,keyClosed,feed,keyClosed?feed:"inactive");
-  line([[420,224],[449,224]],keyClosed?feed:"inactive");
-  sw(449,501,224,park,keyClosed?feed:"inactive",control);
-  line([[501,224],[564,224]],control);
-  coil(564,631,224,control);
-  line([[631,224],[651,224],[651,343]],control);
-  label("Ignition START",391,249,{size:13});
-  label("Park / Neutral",478,270,{size:13});
-  label("Relay coil",599,246,{size:12,color:"#c0d0dc"});
+  label("12 V",74,201,{size:13,align:"left"});
+  label("battery",74,218,{size:13,align:"left"});
+  label("+",47,178,{size:17,color:"#f3ae95"});
+  label("−",47,219,{size:17});
+  line([[46,188],[84,188]],supply,3,false);
+  line([[54,210],[76,210]],"inactive",3,false);
+  line([[65,445],[65,210]],main?"motor":relay?"control":"inactive",3);
 
-  line([[344,155],[344,136],[557,136],[570,136]],feed);
-  sw(570,624,136,relay,feed,control);
-  line([[624,136],[699,136],[699,172],[774,172]],control,2.8);
+  // The START contact feeds a BCM input. The crank request then travels over CAN.
+  line([[251,151],[251,240],[269,240]],ignitionFeed);
+  terminal(251,151,ignitionFeed);
+  fuse(269,346,240,ignitionFeed,"Ignition fuse");
+  line([[346,240],[373,240],[395,240]],ignitionFeed);
+  sw(395,451,240,crankRequest,ignitionFeed,startSignal);
+  line([[451,240],[484,240]],startSignal);
+  label("Ignition START",422,268,{size:13});
+  label("12 V input",496,240,{size:12,align:"left",color:crankRequest?circuitColor.control:"#a8bfd1"});
+  label(crankRequest?"Crank request sent":"No crank request",496,307,{size:11,align:"left",color:crankRequest?circuitColor.data:"#a8bfd1"});
+
+  line([[373,240],[373,190],[716,190],[716,200]],"live",2);
+  line([[524,190],[524,200]],"live",2);
+  terminal(373,240,ignitionFeed);
+  terminal(524,190,"live");
+  label("Fused module feeds",545,174,{size:12,color:"#b9ccd9"});
+  line([[524,331],[524,350]],"inactive",1.8);
+  ground(524,350,"inactive");
+  line([[683,331],[683,346]],"inactive",1.8);
+  ground(683,346,"inactive");
+  for (const y of [264,285]) {
+    line([[603,y],[666,y]],network,2.2);
+    terminal(603,y,network,true);
+    terminal(666,y,network,true);
+  }
+  label("CAN H",634,250,{size:11,color:crankRequest?circuitColor.data:"#a8bfd1"});
+  label("CAN L",634,300,{size:11,color:crankRequest?circuitColor.data:"#a8bfd1"});
+
+  // The transmission switch grounds a sensing input, independent of relay coil current.
+  const rangeSignal=parkNeutral?"control":"inactive";
+  line([[746,331],[746,379],[731,379]],rangeSignal,2.1,false);
+  line([[675,379],[652,379],[652,399]],rangeSignal,2.1,false);
+  sw(675,731,379,parkNeutral,rangeSignal);
+  ground(652,399,rangeSignal);
+  label("P/N input",746,309,{size:12,color:parkNeutral?circuitColor.control:"#a8bfd1"});
+  label("Park / Neutral switch",732,405,{size:12,color:"#b9ccd9"});
+  label(parkNeutral?"Grounded in P/N":"Open in gear",746,426,{size:12,color:parkNeutral?circuitColor.control:"#a8bfd1"});
+  label(relay?"Crank enabled":crankRequest?"Crank inhibited":"Awaiting request",678,239,{size:12,align:"left",color:relay?circuitColor.control:crankRequest?circuitColor.fault:"#a8bfd1"});
+  label(relay?"12 V command":"Driver off",787,268,{size:12,align:"right",color:relay?circuitColor.control:"#a8bfd1"});
+
+  // The ECM supplies the coil. The relay contacts switch their own fused B+ feed.
+  line([[801,280],[841,280]],control);
+  coil(841,894,280,control);
+  line([[894,280],[901,280],[901,445]],control);
+  label("86",839,299,{size:12});
+  label("85",887,299,{size:12});
+  label("Relay coil",867,250,{size:12,color:"#a8bfd1"});
+  sw(841,894,151,relay,relayFeed,starterFeed);
+  line([[894,151],[924,151],[924,172],[954,172]],starterFeed,2.8);
+  label("30",841,172,{size:12});
+  label("87",894,172,{size:12});
   ctx.setLineDash([3,5]);
   ctx.beginPath();
-  ctx.moveTo(598,147);
-  ctx.lineTo(598,204);
+  ctx.moveTo(867,164);
+  ctx.lineTo(867,231);
   ctx.strokeStyle="#869aaa";
   ctx.lineWidth=1.2;
   ctx.stroke();
   ctx.setLineDash([]);
+
+  // Existing starter assembly at the right of the relay output.
+  ctx.save();
+  ctx.translate(180,0);
   label("S / 50",754,155,{align:"left",color:"#97e8f9",size:13});
-  terminal(774,172,relay||release?"control":"inactive");
+  terminal(774,172,starterFeed);
 
   sw(845,916,65,main,main?"motor":"live",motor);
   line([[916,65],[985,65],[985,172]],main?"motor":"inactive",4);
@@ -1044,43 +1351,57 @@ function drawCircuit(time) {
   terminal(985,65,main?"motor":"inactive",true);
   label("M / C",1000,86,{size:13,color:"#ffd793",align:"left"});
 
-  const pull=slowMotor || release?"control":"inactive";
-  line(release?[[985,172],[906,172]]:[[906,172],[985,172]],pull);
-  coil(820,906,172,pull,release);
-  line(release?[[820,172],[774,172]]:[[774,172],[820,172]],pull);
+  line(reversePull?[[985,172],[906,172]]:[[906,172],[985,172]],pull);
+  if (fault==="winding") {
+    coil(820,855,172,"inactive");
+    coil(873,906,172,"inactive");
+    terminal(855,172,"fault",true);
+    terminal(873,172,"fault",true);
+    label("Open",864,195,{color:circuitColor.fault,size:12});
+  } else {
+    coil(820,906,172,pull,reversePull);
+  }
+  line(reversePull?[[820,172],[774,172]]:[[774,172],[820,172]],pull);
   label("Pull-in winding",864,150,{size:13});
-  const hold=relay||release?"control":"inactive";
   line([[774,172],[774,263],[820,263]],hold);
   coil(820,899,263,hold);
-  line([[899,263],[916,263],[916,343]],hold);
+  line([[899,263],[916,263],[916,445]],hold);
   label("Hold-in winding",861,240,{size:13});
   terminal(985,172,motor);
-  line([[985,172],[985,194]],motor,3.5);
+  line([[985,172],[985,180]],motor,3.5);
+  if (fault==="strap") {
+    resistor(985,180,985,211);
+  } else {
+    line([[985,180],[985,211]],motor,3.5);
+  }
+  label("Motor strap",1012,193,{size:12,align:"left",color:fault==="strap"?circuitColor.fault:"#b9ccd9"});
   // Field and motor armature share the circuit between M and engine ground.
   const verticalCoil=Array.from({length:51},(_,i)=>{
     const t=i/50;
-    return [985+8*Math.abs(Math.sin(t*4*Math.PI)),194+t*39];
+    return [985+8*Math.abs(Math.sin(t*4*Math.PI)),211+t*28];
   });
   line(verticalCoil,motor,2.5);
-  line([[985,233],[985,246]],motor,3);
+  line([[985,239],[985,246]],motor,3);
   ctx.beginPath();
   ctx.arc(985,266,20,0,tau);
   ctx.strokeStyle=circuitColor[motor];
   ctx.lineWidth=3;
   ctx.stroke();
   label("M",985,266,{size:17,color:circuitColor[motor]});
-  label("Series field",1014,209,{size:13,align:"left"});
+  label("Series field",1014,226,{size:13,align:"left"});
   label("Armature",1014,266,{size:13,align:"left"});
-  line([[985,286],[985,343]],motor,3.5);
+  line([[985,286],[985,445]],motor,3.5);
+  label("Starter case ground",756,408,{align:"left",color:"#b9ccd9",size:12});
+  ctx.restore();
+
   const returnMode=main?"motor":relay?"control":"inactive";
-  line([[985,343],[916,343]],motor,3.3);
-  line([[916,343],[651,343],[65,343]],returnMode,3.3);
-  terminal(651,343,returnMode);
-  terminal(916,343,returnMode);
-  terminal(985,343,motor);
-  ground(985,343,motor);
-  label("Starter case / engine ground",897,327,{color:"#b9ccd9",size:12,align:"right"});
-  label("Ground cable to battery negative",501,360,{color:"#b9ccd9",size:13});
+  line([[1165,445],[1096,445]],motor,3.3);
+  line([[1096,445],[901,445],[65,445]],returnMode,3.3);
+  terminal(901,445,returnMode);
+  terminal(1096,445,returnMode);
+  terminal(1165,445,motor);
+  ground(1165,445,motor);
+  label("Ground cable to battery negative",493,467,{color:"#b9ccd9",size:13});
 }
 
 let lastTime;
@@ -1092,43 +1413,42 @@ function tick(time) {
   elapsed+=delta;
   if (!inspected) {
     if (phase==="pull") {
-      travel=Math.min(1,elapsed/.83);
+      const wasMeshed=travel>=meshTravel;
+      travel=Math.min(1,elapsed/pullTime);
+      if (!wasMeshed && travel>=meshTravel) alignPinion();
       if (travel>=1) {
-        const toothPitch=tau/68;
-        const gearAlignment=(motorAngle-(pinionMeshAngle-.48*tau/10))*10/68 + flyAngle-(pinionMeshAngle+Math.PI);
-        flyAngle-=gearAlignment-Math.round(gearAlignment/toothPitch)*toothPitch;
-        showPhase("crank");
+        showPhase(phaseAfterPull[controls.fault.value]);
       }
+    } else if (phase==="crank" && startHeldAt!==null && time-startHeldAt>=startHoldMs) {
+      catchEngine();
+    } else if (phase==="strapClick") {
+      travel=elapsed<.23?.16*Math.sin(Math.PI*elapsed/.23):0;
     } else if (phase==="release" && elapsed>=.31) {
-      returnFrom=travel;
-      showPhase("return");
+      retract();
     } else if (phase==="return") {
-      travel=returnFrom*Math.max(0,1-elapsed/.49);
+      travel=returnFrom*Math.max(0,1-elapsed/retractTime);
       if (travel===0) showPhase(engineRunning?"running":"idle");
     }
   }
+  if (engineRunning) engineAcceleration=Math.min(1,engineAcceleration+delta/.50);
+  speeds=driveSpeeds();
+  updateSpeedReadouts();
   if (!reducedMotion.matches) {
-    if (phase==="pull") motorAngle+=delta*1.55;
-    if (phase==="crank" || phase==="release") {
-      // When fully meshed, the ring and pinion turn in opposite directions at their tooth-count ratio.
-      const direction=phase==="release"?-.68:-1;
-      const rotation=delta*8.3*direction;
-      motorAngle+=rotation;
-      flyAngle-=rotation*10/68;
-    } else if (engineRunning) {
-      flyAngle+=delta*runningFlywheelSpeed;
-    } else if (phase==="return" && !inspected && key==="run") {
-      flyAngle+=delta*.64*Math.max(0,1-elapsed/.49);
-    }
+    const rate=delta*visualRadiansPerRPM;
+    // The external gears turn in opposite directions. The clutch input follows the armature.
+    flyAngle=(flyAngle+speeds.flywheel*rate)%tau;
+    pinionAngle=(pinionAngle-speeds.pinion*rate)%tau;
+    motorAngle=(motorAngle-speeds.armature*rate)%tau;
   }
-  const state=[phase,travel,motorAngle,flyAngle,controls.cutaway.checked,controls.labels.checked,modelCanvas.clientWidth,modelCanvas.clientHeight].join("|");
+  const fault=controls.fault.value;
+  const state=[phase,fault,travel,motorAngle,pinionAngle,flyAngle,controls.cutaway.checked,controls.labels.checked,modelCanvas.clientWidth,modelCanvas.clientHeight].join("|");
   if (model && state!==modelSignature && (time-lastModel>32 || lastModel===0)) {
     model();
     lastModel=time;
     modelSignature=state;
   }
-  const wireState=[phase,key,controls.gear.value,wiring.clientWidth,wiring.clientHeight].join("|");
-  const wireMoving=!reducedMotion.matches && ["pull","crank","release"].includes(phase);
+  const wireState=[phase,key,fault,controls.gear.value,wiring.clientWidth,wiring.clientHeight].join("|");
+  const wireMoving=!reducedMotion.matches && (electrical.crankRequest || electrical.main);
   if (wireState!==circuitSignature || (wireMoving && time-lastWiring>34)) {
     drawCircuit(time);
     lastWiring=time;
