@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>3D Starter System Simulator | Automotive Training Lab</title>
-  <meta name="description" content="Lesson 16. Explore a 12 V starter in 3D, trace current through the starting circuit and diagnose four faults using live measurements.">
+  <meta name="description" content="Lesson 16. Watch a 12 V starter engage above its live wiring diagram. Inspect 16 components in 3D and diagnose four starter faults.">
   <style>
     *{box-sizing:border-box}
     html,body{height:100%;margin:0;background:#09131e;color:#edf5ff;font:16px system-ui,"Segoe UI",sans-serif}
@@ -44,11 +44,11 @@
   </header>
   <div class="rotate">Turn your device sideways for a larger view of the starter and controls.</div>
   <main>
-    <canvas id="unity-canvas" width="1440" height="900" tabindex="0" aria-label="Interactive starter simulator. Select RUN, hold START for three seconds, then release. Use Wiring to follow the circuit."></canvas>
+    <canvas id="unity-canvas" width="1440" height="900" tabindex="0" aria-label="Interactive starter simulator. Select RUN, hold START for three seconds, then release. Watch the circuit below the starter. Select Components to inspect a part."></canvas>
     <div id="loading" role="status" aria-live="polite">
       <strong id="message">Loading the 3D starter…</strong>
       <progress id="progress" max="1" value="0" aria-label="Loading lesson"></progress>
-      <p id="tip">Select RUN and hold START for three seconds to see the engine catch.</p>
+      <p id="tip">Select RUN and hold START to watch the pinion move and current flow through the diagram below.</p>
       <button type="button" id="retry" hidden>Try again</button>
     </div>
   </main>
@@ -59,7 +59,7 @@
     const canvas = byId("unity-canvas");
     const fullscreen = byId("fullscreen");
     const prefix = "Build/starter-system-simulator.";
-    const version = "?v=642cc5cfbaef";
+    const version = "?v=bf49ce034f2b";
     const config = {
       dataUrl: prefix + "data.unityweb" + version,
       codeUrl: prefix + "wasm.unityweb" + version,
@@ -67,7 +67,7 @@
       streamingAssetsUrl: "StreamingAssets",
       companyName: "Automotive Training Lab",
       productName: "3D Starter System Simulator",
-      productVersion: "1.0",
+      productVersion: "1.1",
       matchWebGLToCanvasSize: true,
       devicePixelRatio: Math.min(window.devicePixelRatio || 1, 1.5)
     };
