@@ -1,15 +1,18 @@
-# 3D Basic Cooling System
+# Lesson 5 · 3D Cooling System Lab
 
-Browser lesson for Automotive Training Lab, built from the Unity CoolingLab scene.
+[Open the 3D Cooling System Lab](https://olmandave.github.io/Automotive-Training-Lab/3d-basic-cooling-system/) in a desktop browser with WebGL 2. The lesson runs in the browser without a Unity installation.
 
-## Students
+## Explore the system
 
-Open [3D Basic Cooling System](https://olmandave.github.io/Automotive-Training-Lab/3d-basic-cooling-system/) in a current desktop browser with WebGL support. Unity does not need to be installed. Use the camera presets, simulation controls, cutaway toggle, temperature graph, and diagnostic faults in the lesson. The header links back to the lesson list and offers full-screen mode.
+- Choose **Cold start** and enable **Flow**. Follow the heater return to the three-way fitting on the lower radiator hose. Choose **Warm engine** to see flow through the radiator.
+- Select **Thermostat** and compare **Cold**, **Half open** and **Hot**. Choose **Live** to return to the current simulation.
+- Select any of the 12 assemblies on the model or in the component list. Use **Exploded view** and **Individual parts** to inspect the assembly. **Full system** restores the previous camera view.
+- Open **Controls** to change driving conditions. Under **Faults**, select a fault and inspect the affected assembly.
 
-## Build and hosting
+This is a representative teaching model. The layout and readings are illustrative.
 
-These are the exported browser files, not the editable Unity project. GitHub Pages serves them as static assets; `.nojekyll` avoids Jekyll processing. Compression is disabled in the Unity build, so custom Content-Encoding headers are unnecessary.
+## Hosting
 
-The exact exported WebAssembly runtime is stored as `Build/3d-basic-cooling-system.wasm.part1` and `.part2` to fit connector upload limits. `index.html` fetches them in order, joins them into an application/wasm Blob, and passes its URL to Unity. The reconstructed runtime matches the original exported file byte for byte.
+This directory holds the exported Unity web player. Keep `index.html`, the JavaScript loader and the three compressed `.unityweb` files together. The loader supports gzip decompression in the browser. The version in the page's asset URLs changes when the build changes.
 
-For local testing, serve the repository through HTTP rather than opening index.html directly. To replace the build, export the Unity Web build again, replace all generated Build assets together, and update the runtime parts and wrapper if retaining this layout.
+For local testing, serve the repository over HTTP and open `/3d-basic-cooling-system/`. The page includes links to the lesson list and the site's usage terms.
