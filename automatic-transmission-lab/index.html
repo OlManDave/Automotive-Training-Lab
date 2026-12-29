@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <title>Automatic Transmission Lab</title>
+  <title>Automatic Transmission</title>
   <meta name="description" content="Lesson 19. Explore eight forward gears, reverse, the torque converter, planetary gears and hydraulic controls in a working 3D transmission.">
   <style>
     *{box-sizing:border-box}
@@ -42,14 +42,14 @@
   <header>
     <a href="../">← Lessons</a>
     <span class="number">LESSON 19</span>
-    <strong>Automatic Transmission Lab</strong>
+    <strong>Automatic Transmission</strong>
     <button type="button" id="fullscreen" disabled><svg aria-hidden="true" width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M1 6V1H6M10 1H15V6M15 10V15H10M6 15H1V10"/></svg>Full screen</button>
   </header>
   <div class="rotate">Turn your device sideways for a larger view of the transmission and controls.</div>
   <main>
-    <canvas id="unity-canvas" width="1440" height="900" tabindex="0" aria-label="Automatic Transmission Lab. Choose Drive or a test gear. Select a part to inspect it. Drag to rotate and scroll to zoom."></canvas>
+    <canvas id="unity-canvas" width="1440" height="900" tabindex="0" aria-label="Automatic Transmission. Choose Drive or a test gear. Select a part to inspect it. Drag to rotate and scroll to zoom."></canvas>
     <div id="loading" role="status" aria-live="polite">
-      <strong id="message">Loading Automatic Transmission Lab…</strong>
+      <strong id="message">Loading Automatic Transmission…</strong>
       <progress id="progress" max="1" value="0" aria-label="Loading lesson"></progress>
       <p id="tip">Select D to drive, or choose a test gear. Gold shows driving members and teal shows driven members.</p>
       <button type="button" id="retry" hidden>Try again</button>
@@ -61,21 +61,21 @@
     const byId = id => document.getElementById(id);
     const canvas = byId("unity-canvas");
     const fullscreen = byId("fullscreen");
-    const prefix = "Build/8hp70.";
-    const version = "?v=c37d025e9dc0";
+    const prefix = "Build/automatic-transmission.";
+    const version = "?v=4c55ed774861";
     const config = {
       dataUrl: prefix + "data.unityweb" + version,
       codeUrl: prefix + "wasm.unityweb" + version,
       frameworkUrl: prefix + "framework.js.unityweb" + version,
       streamingAssetsUrl: "StreamingAssets",
       companyName: "Automotive Training Lab",
-      productName: "Automatic Transmission Lab",
+      productName: "Automatic Transmission",
       productVersion: "1.0",
       matchWebGLToCanvasSize: true,
       devicePixelRatio: Math.min(window.devicePixelRatio || 1, 1.5)
     };
     function failed(error) {
-      byId("message").textContent = "Automatic Transmission Lab couldn’t load";
+      byId("message").textContent = "Automatic Transmission couldn’t load";
       byId("progress").hidden = true;
       byId("tip").textContent = "Check your connection and try again. This lesson needs a browser with WebGL 2 and hardware acceleration enabled.";
       byId("retry").hidden = false;
