@@ -51,7 +51,7 @@
     <div id="loading" role="status" aria-live="polite">
       <strong id="message">Loading Long Block Lab…</strong>
       <progress id="progress" max="1" value="0" aria-label="Loading lesson"></progress>
-      <p id="tip">Hold the start button for two seconds, then use the accelerator pedal or select a system to inspect it.</p>
+      <p id="tip">Hold the start button for two seconds. Select Labels to show part names, or click a component to inspect it.</p>
       <button type="button" id="retry" hidden>Try again</button>
     </div>
   </main>
@@ -62,7 +62,7 @@
     const canvas = byId("unity-canvas");
     const fullscreen = byId("fullscreen");
     const prefix = "Build/engine-lab.";
-    const version = "?v=64a8267ffefb";
+    const version = "?v=0db9a4e80f44";
     const config = {
       dataUrl: prefix + "data.unityweb" + version,
       codeUrl: prefix + "wasm.unityweb" + version,
