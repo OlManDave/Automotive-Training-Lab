@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>Turbocharger Lab</title>
-  <meta name="description" content="Lesson 21. Inspect a 3D turbocharger, trace air and exhaust through the system and control boost with a vacuum wastegate.">
+  <meta name="description" content="Lesson 21. Inspect the turbocharger and one-piece cast manifold, trace air and exhaust through the system and control boost with a vacuum wastegate.">
   <style>
     *{box-sizing:border-box}
     html,body{height:100%;margin:0;background:#09131e;color:#edf5ff;font:16px system-ui,"Segoe UI",sans-serif}
@@ -51,7 +51,7 @@
     <div id="loading" role="status" aria-live="polite">
       <strong id="message">Loading Turbocharger Lab…</strong>
       <progress id="progress" max="1" value="0" aria-label="Loading lesson"></progress>
-      <p id="tip">Select Wastegate and choose Boost. Use Hand vacuum to see how opening the bypass changes boost.</p>
+      <p id="tip">Select the cast manifold below the turbo to inspect it. Choose Flow, then Exhaust to follow gas through the turbine.</p>
       <button type="button" id="retry" hidden>Try again</button>
     </div>
   </main>
@@ -62,7 +62,7 @@
     const canvas = byId("unity-canvas");
     const fullscreen = byId("fullscreen");
     const prefix = "Build/turbocharger.";
-    const version = "?v=eb8fe690f905";
+    const version = "?v=784a028077a9";
     const config = {
       dataUrl: prefix + "data.unityweb" + version,
       codeUrl: prefix + "wasm.unityweb" + version,

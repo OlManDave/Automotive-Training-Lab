@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>Long Block Lab</title>
-  <meta name="description" content="Lesson 18. Drive an inline-four with an eight-speed automatic, driveshaft and limited-slip rear axle. Inspect the U-joints, compare wheel speeds and explore cabin heating and cooling.">
+  <meta name="description" content="Lesson 18. Start a turbocharged inline-four, inspect the turbo and cast manifold, and follow power through an eight-speed automatic to a limited-slip rear axle.">
   <style>
     *{box-sizing:border-box}
     html,body{height:100%;margin:0;background:#09131e;color:#edf5ff;font:16px system-ui,"Segoe UI",sans-serif}
@@ -51,7 +51,7 @@
     <div id="loading" role="status" aria-live="polite">
       <strong id="message">Loading Long Block Lab…</strong>
       <progress id="progress" max="1" value="0" aria-label="Loading lesson"></progress>
-      <p id="tip">Select Powertrain to inspect the transmission and driveline. Click the rear axle to open the full Driveline lesson.</p>
+      <p id="tip">Select Air, then Turbo + manifold to inspect the assembly. Select Turbo fit to see it mounted on the engine.</p>
       <button type="button" id="retry" hidden>Try again</button>
     </div>
   </main>
@@ -62,7 +62,7 @@
     const canvas = byId("unity-canvas");
     const fullscreen = byId("fullscreen");
     const prefix = "Build/engine-lab.";
-    const version = "?v=efcb33138032";
+    const version = "?v=75799ba33e99";
     const config = {
       dataUrl: prefix + "data.unityweb" + version,
       codeUrl: prefix + "wasm.unityweb" + version,
